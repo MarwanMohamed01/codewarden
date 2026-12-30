@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 is next)._
+_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint and knip added)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -44,25 +44,25 @@ A new chat must be able to continue from this file alone.
 
 ## What exists (M0)
 
-| File                                   | What it does                                                       |
-| -------------------------------------- | ------------------------------------------------------------------ |
-| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404 |
-| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                        |
-| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01    |
-| `packages/router/`                     | Empty stub for M5                                                  |
-| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`        |
-| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                  |
-| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security` |
-| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                               |
-| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is       |
-| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token    |
-| `.gitattributes`                       | LF line endings on every system                                    |
-| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                     |
-| `LICENSE`                              | MIT                                                                |
-| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals       |
-| `docs/LEARNING_LOG.md`                 | M0 entry                                                           |
-| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules  |
-| `benchmarks/sample/`                   | M1 step 4: answer key for the sample repo, and how to use it       |
+| File                                   | What it does                                                          |
+| -------------------------------------- | --------------------------------------------------------------------- |
+| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404    |
+| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                           |
+| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01       |
+| `packages/router/`                     | Empty stub for M5                                                     |
+| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`           |
+| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                     |
+| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`    |
+| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                  |
+| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is          |
+| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token       |
+| `.gitattributes`                       | LF line endings on every system                                       |
+| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                        |
+| `LICENSE`                              | MIT                                                                   |
+| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals          |
+| `docs/LEARNING_LOG.md`                 | M0 entry                                                              |
+| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules     |
+| `benchmarks/sample/`                   | M1 step 4: answer key for the sample repo, how to use it, and results |
 
 M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.
@@ -162,10 +162,17 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    `benchmarks/sample/answer-key.json`, written before any scanner ran. A throwaway script confirmed
    30 behaviours (bugs work, look-alikes are safe). Pushed to
    https://github.com/MarwanMohamed01/codewarden-sample (public); push protection did not block the fake
-   secrets. It has no CI and no ESLint or knip config yet: that is step 5.
-5. **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
+   secrets.
+5. 🔨 **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
    gitleaks, OSV-Scanner and `npm audit`, Trivy, Dependabot. Each job gets the least permissions it
    needs.
+   - ✅ ESLint and knip (2026-12-30): `.github/workflows/scan.yml` in the sample repo, one job per tool,
+     read-only token, results saved as downloadable files. Exit code 1 (problems found) is accepted;
+     anything higher fails the job. All 7 expected problems found, see `benchmarks/sample/RESULTS.md`.
+     First run on GitHub: waiting for Marwan's push.
+   - Next: Semgrep, then CodeQL.
+   - After any change to the sample, update lines and commit in the answer key. Never change
+     `expectedTools`.
 6. **SonarCloud.** _Marwan creates the account and connects the repo; give exact steps._ A token goes
    into GitHub Actions secrets, never into chat.
 7. **Normalize to SARIF.** A small package with Zod validation and tests: one parser, one finding

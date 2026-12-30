@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/MarwanMohamed01/codewarden-sample",
-  "commit": "b5c152c782e66488146b906cc6ad8e29cc8ba009",
+  "commit": "2eeab040030245a66eec6ca4d4f2beb0a3504b00",
   "written": "2026-12-30, before any scanner ran on the sample",
   "planted": [
     {
@@ -271,8 +271,8 @@
     {
       "id": "DEP-01",
       "file": "package-lock.json",
-      "startLine": 750,
-      "endLine": 751,
+      "startLine": 2530,
+      "endLine": 2531,
       "category": "dependency",
       "cwe": "CWE-1395",
       "severity": "high",
@@ -283,8 +283,8 @@
     {
       "id": "DEP-02",
       "file": "package-lock.json",
-      "startLine": 694,
-      "endLine": 695,
+      "startLine": 2383,
+      "endLine": 2384,
       "category": "dependency",
       "cwe": "CWE-1395",
       "severity": "high",
@@ -295,8 +295,8 @@
     {
       "id": "DEP-03",
       "file": "package-lock.json",
-      "startLine": 857,
-      "endLine": 858,
+      "startLine": 2654,
+      "endLine": 2655,
       "category": "dependency",
       "cwe": "CWE-1395",
       "severity": "low",
@@ -327,8 +327,8 @@
     {
       "id": "QUAL-03",
       "file": "package.json",
-      "startLine": 22,
-      "endLine": 22,
+      "startLine": 24,
+      "endLine": 24,
       "category": "dead-code",
       "severity": "low",
       "title": "Dependency that nothing uses",
