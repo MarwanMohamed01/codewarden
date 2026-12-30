@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1: everything is built and measured; only the quiz is open)._
+_Last updated: 2026-12-30 (M1 finished and verified, quiz skipped for now. Next: M2, which has no plan yet)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,8 +13,8 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | ✅ Built and measured; quiz unanswered                  |
-| M2 GitHub App plumbing             | Not started                                             |
+| **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
+| **M2 GitHub App plumbing**         | ⏭️ Next. No plan yet, nothing built                     |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
@@ -23,6 +23,44 @@ A new chat must be able to continue from this file alone.
 | M8 A2A and observability           | Not started                                             |
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
+
+## Start here: M2
+
+**State at the handover (2026-12-30):** both repos are clean and equal to GitHub, all checks and the last
+workflow runs on `main` are green, there are no open PRs, no repo secrets and no co-author lines, and the
+live Worker answers. The Worker is still the hello-world from M0.
+
+**First, do not build.** Read the files named at the top, check the repo state, ask Marwan the open
+questions, explain M2 in simple words, and propose a plan of small steps. Build only after Marwan's OK.
+
+**Goal of M2** (`PROJECT.md` section 9): Marwan registers a GitHub App. The Worker receives webhooks and
+checks their signature. The Action sends its findings to the Worker, and the Worker can prove who sent
+them. The same message arriving twice does no harm.
+
+**What M1 gives M2:**
+
+- `packages/findings`: `findingSchema` and `readReport`. The Worker must check uploaded findings again with
+  its own limits. It must not trust that the Action did it.
+- The `findings` job in the sample's `scan.yml` already makes one `findings.json` (127 findings, without
+  Sonar). This is the file to send.
+- `tools/workflows.test.ts` allows no secrets and only `contents: read`. OIDC would need `id-token: write`
+  and HMAC would need a secret, so this test must be changed on purpose, for one job only.
+
+**To decide in M2, with Marwan:**
+
+1. OIDC (GitHub signs a short-lived proof of which workflow is running) or HMAC (a shared secret) for the
+   upload. Check in the GitHub docs what each can do on a PR from a fork.
+2. Where to keep the ids of messages already seen, and for how long.
+3. Which permissions and events the App needs. Start with the fewest.
+4. Whether Claude may push in M2 (see "Working rules").
+
+**Known gaps to keep in mind:**
+
+- A PR can change its own scan, so findings from a PR are only claims by its author, and an empty list
+  does not mean "safe".
+- CodeWarden's own `ci.yml` can still print a fake GitHub error from a hostile file name.
+- A real PR from a fork was never tried. It needs a second GitHub account.
+- The first Dependabot PR must show whether SHA-pinned actions are updated.
 
 ## Facts checked on 2026-12-30
 
@@ -42,7 +80,7 @@ A new chat must be able to continue from this file alone.
   `wrangler deploy --dry-run` still work. CI installs this way too.
 - **Wrangler 4.177.0 prints a notice about a newer `cf` CLI.** Not adopted; look at it in M2.
 
-## What exists (M0)
+## What exists (M0 and M1)
 
 | File                                   | What it does                                                                                    |
 | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -61,7 +99,7 @@ A new chat must be able to continue from this file alone.
 | `.npmrc`                               | `save-exact=true`: new dependencies are pinned                                                  |
 | `LICENSE`                              | MIT                                                                                             |
 | `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
-| `docs/LEARNING_LOG.md`                 | M0 entry                                                                                        |
+| `docs/LEARNING_LOG.md`                 | M0 and M1 entries                                                                               |
 | `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
 | `benchmarks/sample/`                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
 | `packages/findings/`                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
@@ -154,7 +192,7 @@ not a dependency: never import from it, and copy code only when Marwan asks.
 **Goal:** every tool in `PROJECT.md` section 4 runs in GitHub Actions on a sample repo, all results
 end up in one SARIF-based format, and we can say what each tool catches and misses.
 
-Marwan agreed to this plan. Stop after each step and wait for the OK.
+Marwan agreed to this plan. All steps are done. Kept here as history.
 
 1. ✅ **Clean the base** (2026-12-30). Audit findings fixed, versions and actions pinned, branch
    renamed to `main`, `.gitattributes`, `.npmrc` and `LICENSE` added.
@@ -176,7 +214,7 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      read-only token, results saved as downloadable files. Exit code 1 (problems found) is accepted;
      anything higher fails the job. All 7 expected problems found, see `benchmarks/sample/RESULTS.md`.
      The first run on GitHub was green in 34 s, with the same results as the PC. ESLint's JSON has full
-     paths (`/home/runner/work/codewarden-sample/codewarden-sample/...`): step 7 must make them relative.
+     paths (`/home/runner/work/codewarden-sample/codewarden-sample/...`): step 7 makes them relative.
    - ✅ Semgrep (2026-12-30): third job, 9 planted problems found (18 expected), 2 false alarms. All its
      Python packages are locked with checksums in `.github/scanners/semgrep.txt` (sample repo). Same
      results on GitHub.
@@ -215,9 +253,8 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    bad workflows), and a real attack on GitHub: a temporary branch with hostile file names. It found two
    weaknesses, both fixed: a file name could print a fake GitHub error, and another branch could change
    the gitleaks result of `main`. Not tried: a PR from a real fork.
-10. 🔨 **Close out.** Learning log, threat model and this file are done. The quiz is open.
-
-**Needed from Marwan:** the quiz (step 10).
+10. ✅ **Close out** (2026-12-30). Learning log, threat model and this file are done. Marwan skipped the quiz
+    for now. Do not ask for it again unless Marwan brings it up.
 
 ## After M1
 
@@ -250,8 +287,20 @@ The full list is `PROJECT.md` section 0.
 - Free only, no card. Check limits in the official docs before depending on them.
 - No secrets in chat. Marwan creates accounts and enters credentials; give exact steps and wait.
 - Each milestone ends with security tests, a measurement, a learning log entry and a short quiz.
-- Small commits, without a Claude co-author line. Claude never creates a repo or pushes: give Marwan
-  the command and wait. Ask before deploying.
+- Stop after every step and wait for Marwan's OK. (For the end of M1 Marwan lifted this; it is back for M2.)
+- Small commits. **Never a Claude co-author line in a commit, and no "Generated with Claude Code" in a PR**,
+  in any repo.
+- Claude never creates a repo and never pushes: give Marwan the command (PowerShell, one per block), say
+  what the output should look like, and wait. The permission to push was only for M1. Ask before deploying.
+- Update this file after every step.
+- Try the broken cases too: prove that a check fails when it should, not only that it passes.
+
+**Tips for this PC:**
+
+- Git Bash changes arguments that start with `/` into Windows paths. Set `MSYS_NO_PATHCONV=1` when a
+  command needs such an argument.
+- The sample repo is in `../codewarden-sample`. Its planted bugs and fake secrets are there on purpose:
+  never fix them.
 
 ## Open questions for Marwan
 
