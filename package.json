@@ -10,16 +10,20 @@
     "packages/*"
   ],
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tools",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "knip": "knip",
     "test": "vitest run",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
+    "normalize": "node tools/normalize.ts",
+    "measure": "node tools/measure.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261217.1",
+    "@codewarden/findings": "*",
+    "@types/node": "22.20.8",
     "eslint": "10.17.0",
     "eslint-plugin-security": "4.2.1",
     "knip": "6.57.0",

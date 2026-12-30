@@ -10,5 +10,7 @@ export default tseslint.config(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
   },
+  // These commands read and write the files that their user names.
+  { files: ['tools/**/*.ts'], rules: { 'security/detect-non-literal-fs-filename': 'off' } },
   { files: ['**/*.js'], ...tseslint.configs.disableTypeChecked },
 );

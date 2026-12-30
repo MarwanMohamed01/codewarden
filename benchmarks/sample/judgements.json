@@ -1,0 +1,107 @@
+{
+  "rules": {
+    "eslint": {
+      "security/detect-child-process": "injection",
+      "security/detect-non-literal-fs-filename": "path-traversal",
+      "security/detect-unsafe-regex": "redos",
+      "security/detect-object-injection": "prototype-pollution",
+      "@typescript-eslint/no-floating-promises": "reliability"
+    },
+    "knip": {
+      "knip/files": "dead-code",
+      "knip/exports": "dead-code",
+      "knip/dependencies": "dead-code"
+    },
+    "semgrep": {
+      "generic.secrets.security.detected-aws-access-key-id-value.detected-aws-access-key-id-value": "secret",
+      "generic.secrets.security.detected-private-key.detected-private-key": "secret",
+      "generic.secrets.security.detected-generic-api-key.detected-generic-api-key": "secret",
+      "dockerfile.security.missing-user.missing-user": "container-user",
+      "javascript.lang.security.audit.md5-used-as-password.md5-used-as-password": "weak-crypto",
+      "problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification": "tls",
+      "javascript.express.security.injection.tainted-sql-string.tainted-sql-string": "injection",
+      "javascript.express.security.injection.raw-html-format.raw-html-format": "xss"
+    },
+    "codeql": {
+      "js/redos": "redos",
+      "js/insufficient-password-hash": "weak-crypto",
+      "js/reflected-xss": "xss",
+      "js/disabling-certificate-validation": "tls",
+      "js/server-side-unvalidated-url-redirection": "open-redirect",
+      "js/request-forgery": "ssrf",
+      "js/command-line-injection": "injection",
+      "js/sql-injection": "injection"
+    },
+    "gitleaks": {
+      "private-key": "secret",
+      "aws-access-token": "secret",
+      "generic-api-key": "secret"
+    },
+    "trivy": {
+      "DS-0001": "container-version",
+      "DS-0002": "container-user",
+      "DS-0031": "secret",
+      "aws-access-key-id": "secret",
+      "private-key": "secret"
+    }
+  },
+  "unplanned": [
+    {
+      "tool": "eslint",
+      "ruleId": "security/detect-object-injection",
+      "file": "src/config.ts",
+      "verdict": "false alarm",
+      "why": "The setting name is written in the code, not chosen by a user."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/no-floating-promises",
+      "file": "test/pricing.test.ts",
+      "verdict": "false alarm",
+      "why": "Node's test runner waits for these itself."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/restrict-template-expressions",
+      "verdict": "remark",
+      "why": "About types or style. It does not name a bug or an attack."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/no-confusing-void-expression",
+      "verdict": "remark",
+      "why": "About types or style. It does not name a bug or an attack."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/no-unnecessary-type-conversion",
+      "verdict": "remark",
+      "why": "About types or style. It does not name a bug or an attack."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/no-base-to-string",
+      "verdict": "remark",
+      "why": "About types or style. It does not name a bug or an attack."
+    },
+    {
+      "tool": "eslint",
+      "ruleId": "@typescript-eslint/no-unsafe-assignment",
+      "verdict": "remark",
+      "why": "About types or style. It does not name a bug or an attack."
+    },
+    {
+      "tool": "semgrep",
+      "ruleId": "package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age",
+      "file": ".npmrc",
+      "verdict": "real",
+      "why": "True: nothing in the repo makes npm wait before it takes a new version."
+    },
+    {
+      "tool": "codeql",
+      "ruleId": "js/missing-rate-limiting",
+      "verdict": "real",
+      "why": "True: the app has no rate limit. One problem, reported for every route."
+    }
+  ]
+}

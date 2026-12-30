@@ -1,0 +1,1136 @@
+[
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "scripts/seed.ts",
+    "startLine": 9,
+    "endLine": 9
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "scripts/seed.ts",
+    "startLine": 10,
+    "endLine": 10
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "scripts/seed.ts",
+    "startLine": 11,
+    "endLine": 11
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "security/detect-object-injection",
+    "level": "warning",
+    "message": "",
+    "file": "src/config.ts",
+    "startLine": 2,
+    "endLine": 2
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/legacy-export.ts",
+    "startLine": 2,
+    "endLine": 2
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-confusing-void-expression",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/rates.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/reports.ts",
+    "startLine": 26,
+    "endLine": 26
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/reports.ts",
+    "startLine": 46,
+    "endLine": 46
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "security/detect-unsafe-regex",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 8,
+    "endLine": 8
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-unnecessary-type-conversion",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 13,
+    "endLine": 13
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-unnecessary-type-conversion",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 19,
+    "endLine": 19
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-unnecessary-type-conversion",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 42,
+    "endLine": 42
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 14,
+    "endLine": 14
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "security/detect-non-literal-fs-filename",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 15,
+    "endLine": 15
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "security/detect-non-literal-fs-filename",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 25,
+    "endLine": 25
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "security/detect-child-process",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 32,
+    "endLine": 34
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 36,
+    "endLine": 36
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 46,
+    "endLine": 46
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 46,
+    "endLine": 46
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-floating-promises",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 96,
+    "endLine": 96
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 16,
+    "endLine": 16
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 24,
+    "endLine": 24
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 28,
+    "endLine": 28
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 33,
+    "endLine": 33
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-unsafe-assignment",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/settings.ts",
+    "startLine": 11,
+    "endLine": 11
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-unsafe-assignment",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/settings.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 8,
+    "endLine": 8
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-base-to-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 14,
+    "endLine": 14
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/restrict-template-expressions",
+    "level": "error",
+    "message": "",
+    "file": "src/server.ts",
+    "startLine": 5,
+    "endLine": 5
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-floating-promises",
+    "level": "error",
+    "message": "",
+    "file": "test/pricing.test.ts",
+    "startLine": 6,
+    "endLine": 8
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-floating-promises",
+    "level": "error",
+    "message": "",
+    "file": "test/pricing.test.ts",
+    "startLine": 10,
+    "endLine": 12
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-floating-promises",
+    "level": "error",
+    "message": "",
+    "file": "test/pricing.test.ts",
+    "startLine": 14,
+    "endLine": 16
+  },
+  {
+    "tool": "eslint",
+    "ruleId": "@typescript-eslint/no-floating-promises",
+    "level": "error",
+    "message": "",
+    "file": "test/pricing.test.ts",
+    "startLine": 18,
+    "endLine": 25
+  },
+  {
+    "tool": "knip",
+    "ruleId": "knip/files",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/legacy-export.ts"
+  },
+  {
+    "tool": "knip",
+    "ruleId": "knip/dependencies",
+    "level": "error",
+    "message": "",
+    "file": "package.json",
+    "startLine": 24,
+    "endLine": 24
+  },
+  {
+    "tool": "knip",
+    "ruleId": "knip/exports",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/pricing.ts",
+    "startLine": 18,
+    "endLine": 18
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "package_managers.npm.npm-missing-minimum-release-age.npm-missing-minimum-release-age",
+    "level": "warning",
+    "message": "",
+    "file": ".npmrc",
+    "startLine": 1,
+    "endLine": 2
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "generic.secrets.security.detected-aws-access-key-id-value.detected-aws-access-key-id-value",
+    "level": "error",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 3,
+    "endLine": 3
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "dockerfile.security.missing-user.missing-user",
+    "level": "error",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 9,
+    "endLine": 9
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "generic.secrets.security.detected-private-key.detected-private-key",
+    "level": "error",
+    "message": "",
+    "file": "certs/dev-signing.pem",
+    "startLine": 1,
+    "endLine": 2
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "generic.secrets.security.detected-generic-api-key.detected-generic-api-key",
+    "level": "error",
+    "message": "",
+    "file": "src/config.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.lang.security.audit.md5-used-as-password.md5-used-as-password",
+    "level": "warning",
+    "message": "",
+    "file": "src/lib/passwords.ts",
+    "startLine": 4,
+    "endLine": 4
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "problem-based-packs.insecure-transport.js-node.bypass-tls-verification.bypass-tls-verification",
+    "level": "warning",
+    "message": "",
+    "file": "src/lib/rates.ts",
+    "startLine": 4,
+    "endLine": 4
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.injection.tainted-sql-string.tainted-sql-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 38,
+    "endLine": 38
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.injection.tainted-sql-string.tainted-sql-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 48,
+    "endLine": 48
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.injection.raw-html-format.raw-html-format",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.injection.raw-html-format.raw-html-format",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 16,
+    "endLine": 16
+  },
+  {
+    "tool": "semgrep",
+    "ruleId": "javascript.express.security.injection.tainted-sql-string.tainted-sql-string",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 9,
+    "endLine": 9
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/redos",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 8,
+    "endLine": 8
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/insufficient-password-hash",
+    "level": "warning",
+    "message": "",
+    "file": "src/lib/passwords.ts",
+    "startLine": 4,
+    "endLine": 4
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/reflected-xss",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/disabling-certificate-validation",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/rates.ts",
+    "startLine": 4,
+    "endLine": 4
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 11,
+    "endLine": 11
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 18,
+    "endLine": 28
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 11,
+    "endLine": 29
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 30,
+    "endLine": 35
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 37,
+    "endLine": 41
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 31,
+    "endLine": 38
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 40,
+    "endLine": 40
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/settings.ts",
+    "startLine": 8,
+    "endLine": 8
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 7,
+    "endLine": 7
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 18,
+    "endLine": 29
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 7,
+    "endLine": 11
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 13,
+    "endLine": 13
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 13,
+    "endLine": 17
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 19,
+    "endLine": 19
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 24,
+    "endLine": 24
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 24,
+    "endLine": 27
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 31,
+    "endLine": 31
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 33,
+    "endLine": 42
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 44,
+    "endLine": 52
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 54,
+    "endLine": 59
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 61,
+    "endLine": 74
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 76,
+    "endLine": 98
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 100,
+    "endLine": 112
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/server-side-unvalidated-url-redirection",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/request-forgery",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 28,
+    "endLine": 28
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/command-line-injection",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 32,
+    "endLine": 32
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/sql-injection",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 9,
+    "endLine": 9
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/sql-injection",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 48,
+    "endLine": 48
+  },
+  {
+    "tool": "gitleaks",
+    "ruleId": "private-key",
+    "level": "warning",
+    "message": "",
+    "file": "certs/dev-signing.pem",
+    "startLine": 1,
+    "endLine": 28,
+    "commit": "b5c152c782e66488146b906cc6ad8e29cc8ba009"
+  },
+  {
+    "tool": "gitleaks",
+    "ruleId": "aws-access-token",
+    "level": "warning",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 3,
+    "endLine": 3,
+    "commit": "b5c152c782e66488146b906cc6ad8e29cc8ba009"
+  },
+  {
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "level": "warning",
+    "message": "",
+    "file": "src/config.ts",
+    "startLine": 12,
+    "endLine": 12,
+    "commit": "b5c152c782e66488146b906cc6ad8e29cc8ba009"
+  },
+  {
+    "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "level": "warning",
+    "message": "",
+    "file": ".env",
+    "startLine": 2,
+    "endLine": 2,
+    "commit": "d0cab7edac5013509d965d8c803f3519be651f50"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2020-28500",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2020-8203",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2021-23337",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2021-44906",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "minimist"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2025-13465",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2025-64718",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2026-4800",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2026-53550",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2026-59869",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "CVE-2026-84375",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "osv-scanner",
+    "ruleId": "GHSA-5p4m-2wfm-xmqj",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-mh29-5h37-fv8m",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-h67p-54hq-rp68",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-52cp-r559-cp3m",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-5p4m-2wfm-xmqj",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-2883-xcg3-v3hh",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-35jh-r3h4-6jhm",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-p6mc-m468-83gw",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-29mw-wpgm-hmr9",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-r5fr-rjxr-66jc",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-xxjr-mmjv-4gpg",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "lodash"
+  },
+  {
+    "tool": "npm-audit",
+    "ruleId": "GHSA-xvch-5gv4-984h",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "packageName": "minimist"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2026-59869",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2383,
+    "endLine": 2395,
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2026-84375",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2383,
+    "endLine": 2395,
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "GHSA-5p4m-2wfm-xmqj",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2383,
+    "endLine": 2395,
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2025-64718",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2383,
+    "endLine": 2395,
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2026-53550",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2383,
+    "endLine": 2395,
+    "packageName": "js-yaml"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2020-8203",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2021-23337",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2026-4800",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "NSWG-ECO-516",
+    "level": "error",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2020-28500",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "CVE-2025-13465",
+    "level": "warning",
+    "message": "",
+    "file": "package-lock.json",
+    "startLine": 2530,
+    "endLine": 2535,
+    "packageName": "lodash"
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "DS-0001",
+    "level": "warning",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 1,
+    "endLine": 1
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "DS-0002",
+    "level": "error",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 1,
+    "endLine": 1
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "DS-0031",
+    "level": "error",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 3,
+    "endLine": 3
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "aws-access-key-id",
+    "level": "error",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 3,
+    "endLine": 3
+  },
+  {
+    "tool": "trivy",
+    "ruleId": "private-key",
+    "level": "error",
+    "message": "",
+    "file": "certs/dev-signing.pem",
+    "startLine": 2,
+    "endLine": 27
+  }
+]
