@@ -78,7 +78,8 @@ SHA-256 of the Linux x64 files, as published by the GitHub releases API:
 ## Dependabot
 
 Set `cooldown` to 7 days to match our one-week rule (the default is 3). It does not delay security
-updates.
+updates. Done in `.github/dependabot.yml`. TypeScript 6.1 and newer is blocked there, because
+typescript-eslint 8.77.0 supports only versions below 6.1.0.
 
 ## Sources
 

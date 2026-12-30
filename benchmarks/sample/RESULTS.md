@@ -2,8 +2,8 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30. All tools gave identical results on Windows and on GitHub (Linux), with two exceptions:
-CodeQL runs only on GitHub, and Trivy ran on Windows only so far.
+Run on 2026-12-30. All tools gave identical results on Windows and on GitHub (Linux). CodeQL runs
+only on GitHub, with the same result every time.
 
 | Tool                   | Reported          | Planted problems found                                                      | Expected | Other reports |
 | ---------------------- | ----------------- | --------------------------------------------------------------------------- | -------- | ------------- |

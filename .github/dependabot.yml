@@ -1,0 +1,33 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    # Our rule: a new version waits one week. This never delays security updates.
+    cooldown:
+      default-days: 7
+    # Small updates come together in one PR. Each major update gets its own PR.
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # typescript-eslint 8.77.0 supports TypeScript below 6.1.0. Remove this when it supports more.
+      - dependency-name: typescript
+        versions: ['>=6.1.0']
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope

@@ -56,6 +56,7 @@ A new chat must be able to continue from this file alone.
 | `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                  |
 | `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is          |
 | `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token       |
+| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                 |
 | `.gitattributes`                       | LF line endings on every system                                       |
 | `.npmrc`                               | `save-exact=true`: new dependencies are pinned                        |
 | `LICENSE`                              | MIT                                                                   |
@@ -185,9 +186,13 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      and nothing else. Both jobs fail when the lookup did not really work. Same
      results on GitHub.
    - ✅ Trivy (2026-12-30): eighth job, packages, secrets and configuration. All 6 expected problems
-     found, no false alarm, only INFRA-01 is new. First run on GitHub: waiting for Marwan's push.
+     found, no false alarm, only INFRA-01 is new. Same results on GitHub.
    - All tools together find 23 of 36.
-   - Next: Dependabot, the last part of step 5.
+   - 🔨 Dependabot (2026-12-30): `.github/dependabot.yml` in this repo. Weekly, one-week wait, small
+     updates in one PR, TypeScript 6.1 and newer blocked. The sample repo gets **alerts only**: update
+     PRs would remove the planted packages. **Waiting for Marwan:** push, and turn on alerts in the
+     sample repo. Then check the alerts, and check on the first PR that SHA-pinned actions are updated
+     (the docs do not say so).
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
 6. **SonarCloud.** _Marwan creates the account and connects the repo; give exact steps._ A token goes
