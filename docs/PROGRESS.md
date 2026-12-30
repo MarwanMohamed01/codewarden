@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M0 built; M1 not started)._
+_Last updated: 2026-12-30 (M1 step 1 done; step 2 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | ⏭️ Next                                                 |
+| **M1 Scanner pipeline in CI**      | 🔨 In progress: step 1 of 10 done                       |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -28,13 +28,15 @@ A new chat must be able to continue from this file alone.
 
 - **Live Worker:** https://codewarden.marwan-dev.workers.dev/health answers `{"status":"ok"}`.
 - **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 2 Vitest tests).
-- **Git:** local only, branch `master`, no remote. `MarwanMohamed01/codewarden` does not exist on
+- **Git:** local only, branch `main`, no remote. `MarwanMohamed01/codewarden` does not exist on
   GitHub, so **CI has never run**.
 - **Machine:** Windows 11, Node 22.23.4, npm 10.9.9, Docker 27.5.1, `gh` logged in as
   `MarwanMohamed01`.
-- **`npm audit`:** 14 findings (2 critical, 3 high, 9 moderate), all in dev tooling. With
-  `--omit=dev` there are 0. The critical ones are `cross-spawn` (command injection on Windows) and
-  `vite` (an exposed dev server can run code). npm offers fixes without `--force`. Not fixed yet.
+- **`npm audit`:** 0 findings after M1 step 1 (it was 14: 2 critical, 3 high, 9 moderate). All 193
+  installed packages have verified registry signatures.
+- **Installed without install scripts** (`npm ci --ignore-scripts`): all checks and
+  `wrangler deploy --dry-run` still work. CI still allows scripts.
+- **Wrangler 4.177.0 prints a notice about a newer `cf` CLI.** Not adopted; look at it in M2.
 
 ## What exists (M0)
 
@@ -50,30 +52,35 @@ A new chat must be able to continue from this file alone.
 | `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                               |
 | `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is       |
 | `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token    |
+| `.gitattributes`                       | LF line endings on every system                                    |
+| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                     |
+| `LICENSE`                              | MIT                                                                |
 | `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals       |
 | `docs/LEARNING_LOG.md`                 | M0 entry                                                           |
 
-Commits: `d6bfadf` (scaffold), `be34dc5` (learning log), then the commit that added this file.
+M0 commits: `d6bfadf` (scaffold), `be34dc5` (learning log), `cc09d71` (this file). For M1, see
+`git log`.
 
 ## Decisions so far
 
-| Decision                                         | Why                                                                             |
-| ------------------------------------------------ | ------------------------------------------------------------------------------- |
-| npm, with workspaces                             | Marwan's choice                                                                 |
-| Evalite, not Promptfoo                           | Our evals are custom code, and Evalite runs on Vitest. **Not installed yet**    |
-| Scanners in GitHub Actions, agents on Workers    | A free Worker gets 10 ms of CPU per request                                     |
-| `PROJECT.md` is excluded from Prettier           | It is Marwan's file                                                             |
-| `npm audit fix --force` was not used in November | It would have downgraded ESLint to v4. The situation has changed: see M1 step 1 |
+| Decision                                      | Why                                                                                                                                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| npm, with workspaces                          | Marwan's choice                                                                                                                                                                |
+| Evalite, not Promptfoo                        | Our evals are custom code, and Evalite runs on Vitest. **Not installed yet**                                                                                                   |
+| Scanners in GitHub Actions, agents on Workers | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
+| `PROJECT.md` is excluded from Prettier        | It is Marwan's file                                                                                                                                                            |
+| Separate public sample repo                   | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
+| Public repo is created at M1 step 3           | Marwan agreed on the timing. **Ask again just before creating it and pushing**                                                                                                 |
+| MIT licence                                   | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
+| No Claude co-author line in commits           | Marwan's choice on 2026-12-30. The first 3 commits keep theirs                                                                                                                 |
+| New versions wait about one week              | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
+| Actions are pinned to commit SHAs             | Tags can be moved: 76 of 77 `trivy-action` tags were hijacked in March 2026                                                                                                    |
 
 ## Leftovers from M0
 
 1. The quiz was asked but never answered (questions at the end of this file).
-2. CI triggers on `main`, but the local branch is `master`: rename it before the first push.
-3. Actions in `ci.yml` are pinned by tag (`@v4`), not by commit SHA. A tag can be moved by an attacker.
-4. `package.json` uses `^` ranges; the spec asks for pinned dependencies.
-5. No `.gitattributes`, so git warns about LF and CRLF on every commit.
-6. Zod and Evalite are not installed. `packages/guardrails`, `a2a` and `trace` do not exist. Create
-   each one when it is first needed, otherwise knip flags it.
+2. Zod and Evalite are not direct dependencies yet. `packages/guardrails`, `a2a` and `trace` do not
+   exist. Create each one when it is first needed, otherwise knip flags it.
 
 ## Free-tier limits
 
@@ -131,14 +138,21 @@ not a dependency: never import from it, and copy code only when Marwan asks.
 **Goal:** every tool in `PROJECT.md` section 4 runs in GitHub Actions on a sample repo, all results
 end up in one SARIF-based format, and we can say what each tool catches and misses.
 
-This is a proposal. Explain it to Marwan and agree on it before building.
+Marwan agreed to this plan. Stop after each step and wait for the OK.
 
-1. **Clean the base.** Fix the `npm audit` findings (review the change, no `--force`), rename
-   `master` to `main`, pin actions to commit SHAs, pin dependency versions, add `.gitattributes`.
-   Run `npm run check`.
+1. ✅ **Clean the base** (2026-12-30). Audit findings fixed, versions and actions pinned, branch
+   renamed to `main`, `.gitattributes`, `.npmrc` and `LICENSE` added.
 2. **Check the tools first.** Official docs for each scanner: free for public repos, licence, current
    version, SARIF output, known security incidents (scanner actions run in our CI, so look up
    advisories for each one, `trivy-action` included). Report to Marwan.
+   Found so far (official sources, 2026-12-30):
+   - knip, Semgrep, gitleaks and OSV-Scanner export SARIF. Microsoft's ESLint formatter depends on
+     ESLint 8, so write our own converter from ESLint's JSON.
+   - `trivy-action`: hijacked in March 2026 (GHSA-69fq-xp46-6x23). Pin a verified SHA.
+   - `codeql-action`: token exposure advisory of 2026-12-14 (GHSA-r4rr-x8p7-qv2x). Check the fixed version.
+   - gitleaks gets security patches only; its action needs no key on personal accounts.
+   - Semgrep's own rules are for internal use and may not be redistributed.
+   - Still open: which Sonar plan (Free or OSS) fits a personal account, and that signup needs no card.
 3. **Create the GitHub repo.** Scan the full history for secrets first. _Marwan says when, and
    approves the public repo and the push._ Then see CI run for the first time.
 4. **Sample repo with planted problems.** Decision for Marwan: a separate public repo (recommended:
@@ -197,10 +211,7 @@ The full list is `PROJECT.md` section 0.
 
 ## Open questions for Marwan
 
-1. When may the public GitHub repo be created?
-2. Sample repo: separate (recommended) or a folder here?
-3. Commits here end with a Claude co-author line; Lexguard's do not. Which do you want?
-4. M10: do you want the Lexguard integration at the end?
+1. M10: do you want the Lexguard integration at the end?
 
 ## M0 quiz (not answered yet)
 
