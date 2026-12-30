@@ -113,7 +113,9 @@ Worker. The Worker checks who is speaking, checks the content, and stores everyt
 - **A real token is not enough.** A real GitHub token of another workflow must be refused too.
 - **Knowing who speaks does not make it true.** The author of a pull request can still send false findings.
 - **Measure on the real system.** All tests were green, but real uploads needed up to 30 ms of CPU time and
-  the free limit is 10. The reason was a library that is slow inside a Worker.
+  the free limit is 10. The main reason was a library that is slow inside a Worker.
+- **Measure again after a fix.** I expected the problem to be gone. It was only smaller: 4 to 20 ms.
+- **Plan for failure.** An upload may be sent again without harm, so one that is stopped can simply retry.
 - **A fast copy of a rule needs a test** that proves it still agrees with the original.
 
 ### Still unclear / questions

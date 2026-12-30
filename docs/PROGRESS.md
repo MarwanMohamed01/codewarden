@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M2 is live; its last measurement is open)._
+_Last updated: 2026-12-30 (M2 is finished)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -14,7 +14,7 @@ A new chat must be able to continue from this file alone.
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
-| **M2 GitHub App plumbing**         | 🔨 Live, last tests running                             |
+| **M2 GitHub App plumbing**         | ✅ Live, attacked and measured; CPU time is a known gap |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
@@ -24,12 +24,12 @@ A new chat must be able to continue from this file alone.
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
 
-## Start here: M2
+## Start here: M2 is done, M3 is next
 
-**State (2026-12-30):** all code of M2 is written, tested and **deployed**. Marwan registered the App and installed it on
-the sample repo. The branch `test/m2-attacks` in the sample is temporary: delete it after the live tests. On 2026-12-30 Marwan lifted the stop after
-every step for M2: work on, and stop only when Marwan must do something. Marwan still pushes, and Claude
-asks before deploying.
+**State (2026-12-30):** M2 is finished and live. The next milestone is M3. Before it starts, check that the
+test PR in the sample repo is closed and the branch `test/m2-attacks` is gone (Marwan got the command).
+
+The stop after every step was lifted only for M2. For M3, ask Marwan how to work.
 
 **M2 plan:**
 
@@ -43,11 +43,11 @@ asks before deploying.
 8. ✅ Findings receiver (`findings.ts`).
 9. ✅ Job `upload` in the sample's `scan.yml`. Push it only after the deploy, otherwise the job fails.
 10. ✅ Attacks on the live Worker, by a stranger and with real GitHub tokens: all refused.
-11. 🔨 Measured with a real PR: `docs/WEBHOOK_MEASUREMENT.md`. Uploads needed 8 to 47 ms of CPU, more than the
-    free 10 ms. Fixed with `isFinding` and smaller limits. **Still to do: deploy the fix and measure again.**
-12. ✅ Learning log and threat model. ⏭️ Then: close the test PR, delete `test/m2-attacks`, quiz.
+11. ✅ Measured with a real PR: `docs/WEBHOOK_MEASUREMENT.md`. Uploads needed 8 to 47 ms of CPU, more than the
+    free 10 ms. With `isFinding` and smaller limits it is 4 to 24 ms: better, but not solved.
+12. ✅ Learning log and threat model. Quiz asked.
 
-**Decisions of M2** (Marwan accepted all on 2026-12-30):
+**Decisions of M2** (Marwan accepted them on 2026-12-30, except the two about uploads, which Claude added after the measurement):
 
 | Decision                                                                                   | Why                                                               |
 | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -59,7 +59,7 @@ asks before deploying.
 | The Worker does not get the private key of the App in M2                                   | It does not call GitHub yet                                       |
 | `jose` checks the tokens                                                                   | Well tested; writing our own is risky                             |
 | `isFinding` by hand instead of Zod for uploads                                             | Zod is too slow in a Worker. A test proves that both agree        |
-| Uploads: at most 256 KB and 1,000 findings                                                 | Must fit into 10 ms of CPU. The sample sends 38 KB and 127        |
+| Uploads: at most 256 KB and 1,000 findings                                                 | Less CPU time. The sample sends 38 KB and 127                     |
 | Stay with Wrangler, not the new `cf` CLI                                                   | Wrangler does all we need                                         |
 
 **Known gaps to keep in mind:**
@@ -69,13 +69,16 @@ asks before deploying.
 - A real PR from a fork was never tried. It needs a second GitHub account.
 - For a PR, `sha` in the token is GitHub's test merge, not the last commit of the branch. M3 must look up the
   right commit before it posts a review.
+- **CPU time:** 6 of 12 normal uploads needed more than the free 10 ms (up to 20). Cloudflare stopped none. If it
+  does, the upload tries again and the job turns red, but a stopped webhook is lost. M4 must keep its work
+  in small steps.
 - There is no rate limit yet.
 - The first Dependabot PR must show whether SHA-pinned actions are updated.
 
 ## Facts checked on 2026-12-30
 
 - **Live Worker:** https://codewarden.marwan-dev.workers.dev/health answers `{"status":"ok"}`.
-- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 80 Vitest tests).
+- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 151 Vitest tests).
 - **GitHub:** https://github.com/MarwanMohamed01/codewarden, public, branch `main`. The first CI run
   passed on 2026-12-30.
 - **Repo settings seen:** secret scanning and push protection are on; the default workflow token is
@@ -319,6 +322,16 @@ The full list is `PROJECT.md` section 0.
 ## Open questions for Marwan
 
 1. M10: do you want the Lexguard integration at the end?
+
+## M2 quiz (asked on 2026-12-30)
+
+1. Why must the Worker check the signature before it reads the webhook?
+2. GitHub sends the same webhook twice. What happens, and why don't we use the delivery id to notice it?
+3. Why is OIDC better here than a shared secret?
+4. A token is really signed by GitHub, but comes from another workflow. What does the Worker answer, and why?
+5. The author of a PR uploads "0 findings" with a correct token. Is the PR safe?
+6. What does "idempotent" mean, and how does it help when an upload fails halfway?
+7. All tests were green, but a live measurement found a problem. Which one, and is it fully solved?
 
 ## M1 quiz (not answered yet)
 

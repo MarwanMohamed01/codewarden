@@ -83,6 +83,8 @@ OIDC, GitHub signs a short proof of which run is speaking, and there is nothing 
 - For a pull request, `sha` in the token is GitHub's test merge and not the last commit of the branch. M3
   must look up the right commit before it posts a review.
 - Pull requests from forks and from Dependabot upload nothing. M7 decides what to do with them.
+- Some uploads need more CPU time than the free 10 ms. Cloudflare could stop them. The upload is then tried
+  again, but a stopped webhook is lost until somebody sends it again.
 - There is no rate limit. A stranger can use up the 100,000 free requests of a day.
 
 ## Non-goals
