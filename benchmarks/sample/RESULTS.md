@@ -3,7 +3,7 @@
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
 Run on 2026-12-30. ESLint, knip and Semgrep gave identical results on Windows and on GitHub (Linux).
-CodeQL runs only on GitHub.
+CodeQL runs only on GitHub. gitleaks ran on Windows only so far.
 
 | Tool               | Reported | Planted problems found                                                      | Expected | Other reports |
 | ------------------ | -------- | --------------------------------------------------------------------------- | -------- | ------------- |
@@ -11,8 +11,9 @@ CodeQL runs only on GitHub.
 | knip 6.57.0        | 3        | 3: QUAL-01, QUAL-02, QUAL-03                                                | 3        | 0             |
 | Semgrep CE 1.190.0 | 12       | 9: SEC-01, SEC-02, SEC-05, SEC-11, SEC-15, KEY-01, KEY-02, KEY-03, INFRA-02 | 18       | 3             |
 | CodeQL 2.27.7      | 34       | 9: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-07, SEC-10, SEC-11, SEC-15   | 15       | 25            |
+| gitleaks 8.30.1    | 4        | 4: KEY-01, KEY-02, KEY-03, KEY-04                                           | 4        | 0             |
 
-**All four together:** 18 of the 36 planted problems.
+**All five together:** 19 of the 36 planted problems.
 
 ## ESLint: the 32 other reports
 
@@ -68,6 +69,16 @@ Suite `security-extended`, chosen before the first run.
 
 **Semgrep and CodeQL** both found SEC-01, SEC-02, SEC-05, SEC-11 and SEC-15. Only CodeQL found SEC-03,
 SEC-06, SEC-07 and SEC-10. Only Semgrep found KEY-01, KEY-02, KEY-03 and INFRA-02.
+
+## gitleaks
+
+- Found all 4 fake secrets, with no false alarm: the AWS example key, the checksums and the placeholders
+  were ignored.
+- **Only gitleaks found KEY-04,** the secret deleted in the second commit. It needs the full history: on a
+  copy with only the newest commit it found 3.
+- **It can fail silently.** When git fails, gitleaks 8.30.1 logs an error but still says "no leaks found"
+  and exits with 0, whatever `--exit-code` says. So our job also checks the log.
+- `--redact` hides the secret values in the results file. Checked: none of the 4 values is in it.
 
 ## Lesson for step 8
 

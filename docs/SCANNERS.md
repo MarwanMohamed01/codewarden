@@ -57,7 +57,8 @@ SHA-256 of the Linux x64 files, as published by the GitHub releases API:
 - **Semgrep's own rules** are for internal use and may not be redistributed or offered as a service.
   Never commit them here. Recheck before other people use CodeWarden.
 - **Semgrep telemetry** is on when rules come from its registry. Always pass `--metrics=off`.
-- **gitleaks** gets security patches only. Its author now works on Betterleaks; compare them later.
+- **gitleaks** exits with 0 and says "no leaks found" when git itself fails (tested on 8.30.1). Check its
+  log for errors and for the number of commits. It gets security patches only. Its author now works on Betterleaks; compare them later.
 - **Fork PRs** get no secrets and a read-only `GITHUB_TOKEN`. So on a fork PR the Sonar token is
   missing and uploading SARIF to code scanning can fail. Handle this in steps 5 and 9.
 - **GitHub SARIF upload limits:** 10 MB per file, 20 runs per file, 25,000 results per run, and only
