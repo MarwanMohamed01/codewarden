@@ -587,6 +587,15 @@
     "ruleId": "js/missing-rate-limiting",
     "level": "warning",
     "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 7,
+    "endLine": 11
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
     "file": "src/routes/invoices.ts",
     "startLine": 18,
     "endLine": 29
@@ -596,9 +605,27 @@
     "ruleId": "js/missing-rate-limiting",
     "level": "warning",
     "message": "",
-    "file": "src/routes/users.ts",
-    "startLine": 7,
-    "endLine": 11
+    "file": "src/routes/invoices.ts",
+    "startLine": 31,
+    "endLine": 31
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 33,
+    "endLine": 42
+  },
+  {
+    "tool": "codeql",
+    "ruleId": "js/missing-rate-limiting",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 44,
+    "endLine": 52
   },
   {
     "tool": "codeql",
@@ -653,33 +680,6 @@
     "file": "src/routes/users.ts",
     "startLine": 24,
     "endLine": 27
-  },
-  {
-    "tool": "codeql",
-    "ruleId": "js/missing-rate-limiting",
-    "level": "warning",
-    "message": "",
-    "file": "src/routes/invoices.ts",
-    "startLine": 31,
-    "endLine": 31
-  },
-  {
-    "tool": "codeql",
-    "ruleId": "js/missing-rate-limiting",
-    "level": "warning",
-    "message": "",
-    "file": "src/routes/invoices.ts",
-    "startLine": 33,
-    "endLine": 42
-  },
-  {
-    "tool": "codeql",
-    "ruleId": "js/missing-rate-limiting",
-    "level": "warning",
-    "message": "",
-    "file": "src/routes/invoices.ts",
-    "startLine": 44,
-    "endLine": 52
   },
   {
     "tool": "codeql",
@@ -774,6 +774,16 @@
   },
   {
     "tool": "gitleaks",
+    "ruleId": "generic-api-key",
+    "level": "warning",
+    "message": "",
+    "file": ".env",
+    "startLine": 2,
+    "endLine": 2,
+    "commit": "d0cab7edac5013509d965d8c803f3519be651f50"
+  },
+  {
+    "tool": "gitleaks",
     "ruleId": "aws-access-token",
     "level": "warning",
     "message": "",
@@ -791,16 +801,6 @@
     "startLine": 12,
     "endLine": 12,
     "commit": "b5c152c782e66488146b906cc6ad8e29cc8ba009"
-  },
-  {
-    "tool": "gitleaks",
-    "ruleId": "generic-api-key",
-    "level": "warning",
-    "message": "",
-    "file": ".env",
-    "startLine": 2,
-    "endLine": 2,
-    "commit": "d0cab7edac5013509d965d8c803f3519be651f50"
   },
   {
     "tool": "osv-scanner",
@@ -1132,5 +1132,158 @@
     "file": "certs/dev-signing.pem",
     "startLine": 2,
     "endLine": 27
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "docker:S6471",
+    "level": "warning",
+    "message": "",
+    "file": "Dockerfile",
+    "startLine": 1,
+    "endLine": 1
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "secrets:S6706",
+    "level": "error",
+    "message": "",
+    "file": "certs/dev-signing.pem",
+    "startLine": 2,
+    "endLine": 27
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S4790",
+    "level": "error",
+    "message": "",
+    "file": "src/lib/passwords.ts",
+    "startLine": 4,
+    "endLine": 4
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S2245",
+    "level": "warning",
+    "message": "",
+    "file": "src/lib/passwords.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S2245",
+    "level": "warning",
+    "message": "",
+    "file": "src/lib/passwords.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S5852",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/account.ts",
+    "startLine": 8,
+    "endLine": 8
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S2083",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 15,
+    "endLine": 15
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S4790",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 26,
+    "endLine": 26
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S2076",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 32,
+    "endLine": 32
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S4036",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/files.ts",
+    "startLine": 38,
+    "endLine": 38
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S3649",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 47,
+    "endLine": 47
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "typescript:S9383",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/invoices.ts",
+    "startLine": 96,
+    "endLine": 96
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S5131",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 12,
+    "endLine": 12
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S5146",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 20,
+    "endLine": 20
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S5144",
+    "level": "warning",
+    "message": "",
+    "file": "src/routes/pages.ts",
+    "startLine": 28,
+    "endLine": 28
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "tssecurity:S3649",
+    "level": "error",
+    "message": "",
+    "file": "src/routes/users.ts",
+    "startLine": 9,
+    "endLine": 9
+  },
+  {
+    "tool": "sonar",
+    "ruleId": "duplication",
+    "level": "note",
+    "message": "",
+    "file": "src/lib/reports.ts",
+    "startLine": 36,
+    "endLine": 48
   }
 ]

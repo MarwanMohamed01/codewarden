@@ -43,6 +43,21 @@
       "DS-0031": "secret",
       "aws-access-key-id": "secret",
       "private-key": "secret"
+    },
+    "sonar": {
+      "docker:S6471": "container-user",
+      "secrets:S6706": "secret",
+      "typescript:S4790": "weak-crypto",
+      "typescript:S2245": "weak-random",
+      "typescript:S5852": "redos",
+      "typescript:S9383": "reliability",
+      "tssecurity:S2083": "path-traversal",
+      "tssecurity:S2076": "injection",
+      "tssecurity:S3649": "injection",
+      "tssecurity:S5131": "xss",
+      "tssecurity:S5146": "open-redirect",
+      "tssecurity:S5144": "ssrf",
+      "duplication": "duplication"
     }
   },
   "unplanned": [
@@ -102,6 +117,13 @@
       "ruleId": "js/missing-rate-limiting",
       "verdict": "real",
       "why": "True: the app has no rate limit. One problem, reported for every route."
+    },
+    {
+      "tool": "sonar",
+      "ruleId": "typescript:S4036",
+      "file": "src/routes/files.ts",
+      "verdict": "false alarm",
+      "why": "The command is fixed (SAFE-03). Only somebody who controls the server could change its PATH."
     }
   ]
 }

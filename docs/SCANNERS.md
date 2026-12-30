@@ -66,14 +66,16 @@ SHA-256 of the Linux x64 files, as published by the GitHub releases API:
 
 ## SonarQube Cloud (formerly SonarCloud)
 
-- **Plan: OSS.** It is free, takes public projects under an open-source licence, and works with a
+- **Plan in use: Free** (seen 2026-12-30). We planned OSS. It is also free, takes public projects under an open-source licence, and works with a
   personal GitHub account. The Free plan only analyses `main` and PRs that target it.
 - **Choose it at signup.** On the plan page, scroll down to "Get SonarQube for OSS". Sonar staff said
   in May 2026 that a Free organization cannot be converted directly.
 - **Card:** the signup docs ask for a card only for the Team plan. Stop if a card is requested.
 - **Two ways to analyse.** Automatic analysis needs no workflow, but has no coverage. Analysis from CI
-  supports coverage and needs a token in GitHub Actions secrets. Decide in step 6.
+  supports coverage and needs a token in GitHub Actions secrets. **We use automatic analysis.** Never use both.
 - Give Sonar's GitHub app access to **only the selected repositories**.
+
+- **Copied code is not in the issues list.** It is a separate number with its own API.
 
 ## Dependabot
 

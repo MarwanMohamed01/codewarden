@@ -15,8 +15,9 @@ only on GitHub, with the same result every time.
 | OSV-Scanner 2.8.1      | 11                | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
 | npm audit (npm 10.9.9) | 3 (11 advisories) | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
 | Trivy 0.77.0           | 16                | 6: KEY-02, KEY-03, DEP-01, DEP-02, INFRA-01, INFRA-02                       | 6        | 0             |
+| SonarQube Cloud        | 17                | 14, listed below                                                            | 18       | 3             |
 
-**All eight together:** 23 of the 36 planted problems.
+**The first eight together:** 23 of the 36 planted problems. **With Sonar:** 25.
 
 ## ESLint: the 32 other reports
 
@@ -109,6 +110,19 @@ SEC-06, SEC-07 and SEC-10. Only Semgrep found KEY-01, KEY-02, KEY-03 and INFRA-0
 - Its SARIF gives line numbers in `package-lock.json`, which OSV-Scanner's does not.
 - **An empty folder counts as success,** so our job checks the log. It also uses the configuration checks
   built into this version, not the newest downloaded ones, so results change only when we update.
+
+## SonarQube Cloud
+
+Automatic analysis of commit `1beca1f` on 2026-12-30. 16 issues and 1 piece of copied code.
+
+- **14 planted problems found, the most of any tool** (18 expected): SEC-01 to SEC-07, SEC-10, SEC-11,
+  SEC-12, KEY-02, QUAL-04, QUAL-05, INFRA-02.
+- **Two are new:** the predictable reset token (SEC-12) and the copied function (QUAL-05).
+- **2 false alarms:** SHA-1 used only as a cache label (SAFE-05) and a fixed command (SAFE-03).
+- **Expected but missed:** SEC-13, SEC-14, SEC-15, KEY-01, KEY-03, INFRA-01.
+- **QUAL-04 was not expected.** My guess stays as it was.
+- The copied code comes from a separate API. Each group of copies counts as one report, placed at its
+  last block. I added this after seeing the first result.
 
 ## Lesson for step 8
 

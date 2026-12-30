@@ -132,6 +132,9 @@ const sonarSchema = z.object({
       line: z.number().optional(),
     }),
   ),
+  duplications: z.array(
+    z.object({ component: z.string(), startLine: z.number(), endLine: z.number() }),
+  ),
 });
 
 /** Sonar writes "project:path". A component without a path is the project itself. */
@@ -139,9 +142,9 @@ function sonarPath(component: string): string {
   return encodePath(component.slice(component.indexOf(':') + 1));
 }
 
-/** Reads the answers of Sonar's issues and hotspots searches, joined as { issues, hotspots }. */
+/** Reads the file that tools/fetch-sonar.ts writes: { issues, hotspots, duplications }. */
 export function sonarToSarif(json: unknown): unknown {
-  const { issues, hotspots } = sonarSchema.parse(json);
+  const { issues, hotspots, duplications } = sonarSchema.parse(json);
   return toSarif([
     ...issues.map((i) => ({
       ruleId: i.rule,
@@ -163,6 +166,14 @@ export function sonarToSarif(json: unknown): unknown {
       uri: sonarPath(h.component),
       startLine: h.line,
       endLine: h.line,
+    })),
+    ...duplications.map((d) => ({
+      ruleId: 'duplication',
+      level: 'note' as const,
+      message: 'These lines are a copy of other lines',
+      uri: sonarPath(d.component),
+      startLine: d.startLine,
+      endLine: d.endLine,
     })),
   ]);
 }

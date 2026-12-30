@@ -34,8 +34,8 @@ and a hello-world Worker deployed to Cloudflare (`/health` returns `{"status":"o
 ### What we built
 
 A sample app with 36 planted problems and 18 safe look-alikes, an answer key, a workflow that runs
-eight scanners on it, a package that turns every report into one format, and a program that measures
-each tool. SonarQube Cloud is prepared, but not connected yet.
+eight scanners on it, SonarQube Cloud as the ninth, a package that turns every report into one
+format, and a program that measures each tool.
 
 ### New words, in plain language
 
@@ -54,15 +54,17 @@ each tool. SonarQube Cloud is prepared, but not connected yet.
 
 ### What I learned
 
-- **Eight tools together found 23 of 36 problems.** No tool found more than 9 alone. The numbers are in
+- **Nine tools together found 25 of 36 problems.** The best one, Sonar, found 14 alone. The numbers are in
   `benchmarks/sample/MEASUREMENT.md`.
 - **Scanners do not know the rules of the app.** "Any member can delete any user" looks like normal code.
   All 6 problems of this kind were missed. This is where agents must add value.
-- **A missed bug is not a safe bug.** Six security bugs that I expected a tool to find were found by none.
+- **A missed bug is not a safe bug.** Five security bugs that I expected a tool to find were found by none.
   Semgrep finds a bug written one way and misses it written another way.
 - **"Found nothing" and "checked nothing" can look the same.** gitleaks says "no leaks found" when git
   fails. OSV-Scanner writes an empty report without network. Trivy accepts an empty folder. Every job
   must prove that it really scanned.
+- **Know where a tool puts its results.** Sonar found the copied function, but showed it as a number and
+  not as an issue. Reading only the issues would have looked like a miss.
 - **The same line is not the same problem.** ESLint reports the XSS line, but for a style reason. Matching
   by line alone would give it credit it did not earn.
 - **One problem can make 25 reports.** CodeQL repeats "missing rate limiting" for every route.

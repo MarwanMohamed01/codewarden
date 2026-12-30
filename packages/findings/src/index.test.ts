@@ -233,7 +233,7 @@ describe('npm audit', () => {
 });
 
 describe('Sonar', () => {
-  it('converts issues and hotspots', () => {
+  it('converts issues, hotspots and duplications', () => {
     const text = JSON.stringify({
       issues: [
         {
@@ -247,10 +247,12 @@ describe('Sonar', () => {
       hotspots: [
         { ruleKey: 'typescript:S2245', component: 'owner_repo:src/b.ts', message: 'x', line: 7 },
       ],
+      duplications: [{ component: 'owner_repo:src/c.ts', startLine: 20, endLine: 30 }],
     });
     expect(readReport('sonar', text, root).findings).toMatchObject([
       { ruleId: 'typescript:S3776', level: 'error', file: 'src/a.ts', startLine: 3, endLine: 9 },
       { ruleId: 'typescript:S2245', level: 'warning', file: 'src/b.ts', startLine: 7 },
+      { ruleId: 'duplication', file: 'src/c.ts', startLine: 20, endLine: 30 },
     ]);
   });
 });

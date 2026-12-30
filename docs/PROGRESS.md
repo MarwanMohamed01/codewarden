@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1: everything done except step 6, SonarQube Cloud, which waits for Marwan's account)._
+_Last updated: 2026-12-30 (M1: everything is built and measured; only the quiz is open)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | 🔨 Only SonarQube Cloud (step 6) and the quiz are left  |
+| **M1 Scanner pipeline in CI**      | ✅ Built and measured; quiz unanswered                  |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -44,31 +44,31 @@ A new chat must be able to continue from this file alone.
 
 ## What exists (M0)
 
-| File                                   | What it does                                                                  |
-| -------------------------------------- | ----------------------------------------------------------------------------- |
-| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404            |
-| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                                   |
-| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01               |
-| `packages/router/`                     | Empty stub for M5                                                             |
-| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                   |
-| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                             |
-| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`            |
-| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                          |
-| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is                  |
-| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token               |
-| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                         |
-| `.gitattributes`                       | LF line endings on every system                                               |
-| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                                |
-| `LICENSE`                              | MIT                                                                           |
-| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals                  |
-| `docs/LEARNING_LOG.md`                 | M0 entry                                                                      |
-| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules             |
-| `benchmarks/sample/`                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md` |
-| `packages/findings/`                   | M1 step 7: turns a report of any scanner into one checked list of findings    |
-| `tools/normalize.ts`                   | Command: reads a folder with all reports and writes `findings.json`           |
-| `tools/measure.ts`, `measurement.ts`   | Commands and logic of the measurement (`npm run measure`)                     |
-| `tools/fetch-sonar.ts`                 | Command: downloads the issues of a public SonarQube Cloud project, no token   |
-| `tools/workflows.test.ts`              | M1 step 9: safety rules for our GitHub workflows                              |
+| File                                   | What it does                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404                              |
+| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                                                     |
+| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01                                 |
+| `packages/router/`                     | Empty stub for M5                                                                               |
+| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                                     |
+| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                                               |
+| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`                              |
+| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                                            |
+| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is                                    |
+| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token                                 |
+| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                                           |
+| `.gitattributes`                       | LF line endings on every system                                                                 |
+| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                                                  |
+| `LICENSE`                              | MIT                                                                                             |
+| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
+| `docs/LEARNING_LOG.md`                 | M0 entry                                                                                        |
+| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
+| `benchmarks/sample/`                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
+| `packages/findings/`                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
+| `tools/normalize.ts`                   | Command: reads a folder with all reports and writes `findings.json`                             |
+| `tools/measure.ts`, `measurement.ts`   | Commands and logic of the measurement (`npm run measure`)                                       |
+| `tools/fetch-sonar.ts`                 | Command: downloads the issues and duplicated code of a public SonarQube Cloud project, no token |
+| `tools/workflows.test.ts`              | M1 step 9: safety rules for our GitHub workflows                                                |
 
 M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.
@@ -88,7 +88,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 | No Claude co-author line, in any repo                             | Marwan's choice. Removed from the first 3 commits too, before the first push                                                                                                   |
 | **Claude never pushes** or creates repos                          | Claude commits locally and gives the command; Marwan runs it. Exception (2026-12-30): Claude may push to the two repos to finish M1. Ask again for M2                          |
 | gitleaks, OSV-Scanner and Trivy run as checksum-verified binaries | One less third-party action in CI. Details in `docs/SCANNERS.md`                                                                                                               |
-| SonarQube Cloud on the OSS plan                                   | Free, all branches and PRs, works with a personal account                                                                                                                      |
+| SonarQube Cloud on the Free plan, automatic analysis              | Marwan's organization is on Free, not on the planned OSS plan. No card, no token. It analyses only `main` and PRs to `main`, which is enough for now                           |
 | New versions wait about one week                                  | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
 | Actions are pinned to commit SHAs                                 | Tags can be moved: 76 of 77 `trivy-action` tags were hijacked in March 2026                                                                                                    |
 
@@ -102,20 +102,20 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 
 Read in the official docs on 2026-11-03. **Check again before a milestone depends on one.**
 
-| Service         | Free allowance                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| Workers         | 10 ms CPU per request, 100,000 requests/day, 50 external subrequests, 128 MB, 5 cron triggers     |
-| Durable Objects | SQLite-backed only; 100,000 requests, 5M rows read, 100,000 rows written per day; 5 GB            |
-| Workflows       | 10 ms CPU per step, 1,024 steps, 100 running at once, state kept 3 days                           |
-| Queues          | 10,000 operations/day, messages kept 24 hours                                                     |
-| D1              | 500 MB per database, 5 GB total, 10 databases, 5M rows read and 100,000 written per day           |
-| Vectorize       | 5M stored and 30M queried dimensions per month                                                    |
-| Workers AI      | 10,000 Neurons/day, then calls fail                                                               |
-| AI Gateway      | Caching, rate limiting and analytics are free                                                     |
-| GitHub Actions  | Standard runners are free on public repos                                                         |
-| SonarCloud      | OSS plan: public projects under an open-source licence, all branches and PRs (checked 2026-12-30) |
-| Gemini          | No billing account needed; per-model limits only show in AI Studio                                |
-| Groq            | Not confirmed: the page did not separate free limits from Developer-plan limits                   |
+| Service         | Free allowance                                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| Workers         | 10 ms CPU per request, 100,000 requests/day, 50 external subrequests, 128 MB, 5 cron triggers               |
+| Durable Objects | SQLite-backed only; 100,000 requests, 5M rows read, 100,000 rows written per day; 5 GB                      |
+| Workflows       | 10 ms CPU per step, 1,024 steps, 100 running at once, state kept 3 days                                     |
+| Queues          | 10,000 operations/day, messages kept 24 hours                                                               |
+| D1              | 500 MB per database, 5 GB total, 10 databases, 5M rows read and 100,000 written per day                     |
+| Vectorize       | 5M stored and 30M queried dimensions per month                                                              |
+| Workers AI      | 10,000 Neurons/day, then calls fail                                                                         |
+| AI Gateway      | Caching, rate limiting and analytics are free                                                               |
+| GitHub Actions  | Standard runners are free on public repos                                                                   |
+| SonarCloud      | We use Free: public projects, `main` and PRs to `main`. The OSS plan adds all branches (checked 2026-12-30) |
+| Gemini          | No billing account needed; per-model limits only show in AI Studio                                          |
+| Groq            | Not confirmed: the page did not separate free limits from Developer-plan limits                             |
 
 ## Lessons from Lexguard
 
@@ -192,7 +192,7 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      results on GitHub.
    - ✅ Trivy (2026-12-30): eighth job, packages, secrets and configuration. All 6 expected problems
      found, no false alarm, only INFRA-01 is new. Same results on GitHub.
-   - All tools together find 23 of 36.
+   - These eight tools together find 23 of 36.
    - ✅ Dependabot (2026-12-30): `.github/dependabot.yml` in this repo. Weekly, one-week wait, small
      updates in one PR, TypeScript 6.1 and newer blocked. The sample repo gets **alerts only**, because
      update PRs would remove the planted packages. It shows 11 alerts, exactly for the 3 planted
@@ -200,35 +200,24 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      do not say so.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
-6. ⏳ **SonarQube Cloud: waiting for Marwan's account** (steps below). It uses automatic analysis, so there
-   is no token and no workflow. Afterwards:
-   `node tools/fetch-sonar.ts <project key> reports/sonar/sonar.json`, run `normalize` with the other
-   reports, judge the new rules in `judgements.json`, run `measure`, update `RESULTS.md`.
-   The fetcher was tried on real public projects. Those had no hotspots, so check the hotspots by hand
-   once: a count of 0 for our sample is suspicious.
+6. ✅ **SonarQube Cloud** (2026-12-30). Organization `marwanmohamed01`, projects
+   `MarwanMohamed01_codewarden` and `MarwanMohamed01_codewarden-sample`, automatic analysis, no token.
+   Sonar is not part of the sample's workflow. To refresh it: `tools/fetch-sonar.ts`, then `normalize`
+   with the downloaded reports of the workflow run, then `measure`. Its two reports on this repo are
+   harmless: a slow regular expression that only reads our own folder name, and a command-line tool that
+   opens the file its user names.
 7. ✅ **Normalize to SARIF** (2026-12-30). `packages/findings` and `tools/normalize.ts`. A ninth job
    (`findings`) in the sample's workflow runs it at a pinned CodeWarden commit. **Update that commit in
-   `scan.yml` when the normalizer changes.** GitHub and the PC gave the same 127 findings.
-8. ✅ **Measure** (2026-12-30). `benchmarks/sample/MEASUREMENT.md`: 23 of 36 planted problems found, 93 of
-   127 reports real. This is the baseline the agents must beat.
+   `scan.yml` when the normalizer changes.** GitHub and the PC gave the same 127 findings (without Sonar).
+8. ✅ **Measure** (2026-12-30). `benchmarks/sample/MEASUREMENT.md`: all nine tools find 25 of 36 planted
+   problems, and 108 of 144 reports are real. This is the baseline the agents must beat.
 9. ✅ **Security tests** (2026-12-30). Hostile reports (unit tests), workflow rules (a test, proven with 7
    bad workflows), and a real attack on GitHub: a temporary branch with hostile file names. It found two
    weaknesses, both fixed: a file name could print a fake GitHub error, and another branch could change
    the gitleaks result of `main`. Not tried: a PR from a real fork.
 10. 🔨 **Close out.** Learning log, threat model and this file are done. The quiz is open.
 
-**SonarQube Cloud steps for Marwan** (checked in the docs on 2026-12-30, the screens may differ a little):
-
-1. Open https://sonarcloud.io and log in with GitHub.
-2. Click "✚", then "Create new organization", then import from GitHub.
-3. On GitHub's install page choose **Only select repositories**: `codewarden` and `codewarden-sample`.
-4. On the plan page use **Get SonarQube for OSS** (under "Are you part of an open source organization?"),
-   not the free plan and not the Team trial. If it asks for a card, stop.
-5. Click "✚", then "Analyze new project", choose both repos, then "Set up". For new code choose "Previous
-   version", then "Create project".
-6. No token is needed. Wait until `codewarden-sample` shows a result.
-
-**Needed from Marwan:** the SonarQube Cloud account (step 6) and the quiz (step 10).
+**Needed from Marwan:** the quiz (step 10).
 
 ## After M1
 
