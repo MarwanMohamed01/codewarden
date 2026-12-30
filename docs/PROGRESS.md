@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 and 2 done; step 3 waits for the first push)._
+_Last updated: 2026-12-30 (M1 steps 1 to 3 done; step 4 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-2 of 10 done                    |
+| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-3 of 10 done                    |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -28,8 +28,11 @@ A new chat must be able to continue from this file alone.
 
 - **Live Worker:** https://codewarden.marwan-dev.workers.dev/health answers `{"status":"ok"}`.
 - **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 2 Vitest tests).
-- **Git:** local only, branch `main`, no remote. `MarwanMohamed01/codewarden` does not exist on
-  GitHub, so **CI has never run**.
+- **GitHub:** https://github.com/MarwanMohamed01/codewarden, public, branch `main`. The first CI run
+  passed on 2026-12-30.
+- **Repo settings seen:** secret scanning and push protection are on; the default workflow token is
+  read-only; there are no Actions secrets. Off or missing: Dependabot alerts, required SHA pinning for
+  actions, any rule that protects `main`.
 - **Machine:** Windows 11, Node 22.23.4, npm 10.9.9, Docker 27.5.1, `gh` logged in as
   `MarwanMohamed01`.
 - **`npm audit`:** 0 findings after M1 step 1 (it was 14: 2 critical, 3 high, 9 moderate). All 193
@@ -148,13 +151,13 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    renamed to `main`, `.gitattributes`, `.npmrc` and `LICENSE` added.
 2. ✅ **Check the tools first** (2026-12-30). Results in `docs/SCANNERS.md`. The sample repo needs an
    OSI licence as well, because CodeQL's terms require it.
-3. 🔨 **Create the GitHub repo.** gitleaks 8.30.1 scanned the full history on 2026-12-30: no leaks, and
-   no real email address in it. Waiting for Marwan to create the repo and push. Then check the first
-   CI run.
-4. **Sample repo with planted problems.** Decision for Marwan: a separate public repo (recommended:
-   planted bugs would fail CodeWarden's own gates, and it can grow into the M9 benchmark) or a folder
-   here. Write the answer key of planted problems **before** running any tool. Use only fake secrets;
-   GitHub push protection may block some.
+3. ✅ **Create the GitHub repo** (2026-12-30). gitleaks 8.30.1 found no leaks in the full history, Marwan
+   created the repo and pushed, and the first CI run passed. Recommended to Marwan: turn on Dependabot
+   alerts and SHA pinning, and block force pushes to `main`.
+4. **Sample repo with planted problems.** Decided: a separate public repo with an MIT licence, because
+   planted bugs would fail CodeWarden's own gates. It can grow into the M9 benchmark. Write the answer
+   key of planted problems **before** running any tool. Use only fake secrets; GitHub push protection
+   may block some.
 5. **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
    gitleaks, OSV-Scanner and `npm audit`, Trivy, Dependabot. Each job gets the least permissions it
    needs.
