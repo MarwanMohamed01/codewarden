@@ -20,7 +20,7 @@
     {
       "binding": "DB",
       "database_name": "codewarden",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f402b7aa-6b77-4b84-b2c5-389c789c94e5",
       "migrations_dir": "migrations",
     },
   ],

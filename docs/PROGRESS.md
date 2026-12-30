@@ -14,7 +14,7 @@ A new chat must be able to continue from this file alone.
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
-| **M2 GitHub App plumbing**         | 🔨 Built and tested on the PC, not live yet             |
+| **M2 GitHub App plumbing**         | 🔨 Live, last tests running                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
@@ -26,8 +26,8 @@ A new chat must be able to continue from this file alone.
 
 ## Start here: M2
 
-**State (2026-12-30):** all code of M2 is written, tested on the PC and committed, but **not pushed and not
-deployed**. The live Worker is still the hello-world from M0. On 2026-12-30 Marwan lifted the stop after
+**State (2026-12-30):** all code of M2 is written, tested and **deployed**. Marwan registered the App and installed it on
+the sample repo. The branch `test/m2-attacks` in the sample is temporary: delete it after the live tests. On 2026-12-30 Marwan lifted the stop after
 every step for M2: work on, and stop only when Marwan must do something. Marwan still pushes, and Claude
 asks before deploying.
 
@@ -37,13 +37,13 @@ asks before deploying.
 2. ✅ Signature check of webhooks (`signature.ts`).
 3. ✅ D1 tables and duplicate check (`migrations/0001_init.sql`, `store.ts`).
 4. ✅ Webhook receiver (`webhook.ts`).
-5. ⏭️ Go live. Marwan sets the secret `GITHUB_WEBHOOK_SECRET`. Then create the D1 database `codewarden`, put
-   its id in `wrangler.jsonc` (now zeros), apply the migration with `--remote`, deploy.
-6. ⏭️ Marwan registers the App and installs it on the sample repo only.
+5. ✅ Live since 2026-12-30: secret set by Marwan, D1 database `codewarden` created, Worker deployed.
+6. ✅ Marwan registered the App and installed it on the sample repo only.
 7. ✅ OIDC check of the Action (`oidc.ts`).
 8. ✅ Findings receiver (`findings.ts`).
 9. ✅ Job `upload` in the sample's `scan.yml`. Push it only after the deploy, otherwise the job fails.
-10. ⏭️ Attack the live Worker: `npm run attack -- <address>`. On the PC 14 of 14 attacks were refused.
+10. 🔨 Attack the live Worker: `npm run attack -- <address>` refused 14 of 14, three times. Next: the same with
+    real GitHub tokens, from the branch `test/m2-attacks`.
 11. ⏭️ Measure: a real PR, a redelivered webhook, a rerun of the workflow, CPU time against 10 ms.
 12. ⏭️ Close out: learning log, threat model, this file, quiz.
 
