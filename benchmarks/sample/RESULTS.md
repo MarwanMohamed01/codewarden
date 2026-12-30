@@ -120,7 +120,7 @@ Automatic analysis of commit `1beca1f` on 2026-12-30. 16 issues and 1 piece of c
 - **Two are new:** the predictable reset token (SEC-12) and the copied function (QUAL-05).
 - **2 false alarms:** SHA-1 used only as a cache label (SAFE-05) and a fixed command (SAFE-03).
 - **Expected but missed:** SEC-13, SEC-14, SEC-15, KEY-01, KEY-03, INFRA-01.
-- **QUAL-04 was not expected.** My guess stays as it was.
+- **SEC-02 and QUAL-04 were not expected.** My guesses stay as they were.
 - The copied code comes from a separate API. Each group of copies counts as one report, placed at its
   last block. I added this after seeing the first result.
 
