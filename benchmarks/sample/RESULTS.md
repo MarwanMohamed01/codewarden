@@ -2,8 +2,7 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30. ESLint and knip gave identical results on Windows and on GitHub (Linux). Semgrep ran
-on Windows only so far.
+Run on 2026-12-30. All tools below gave identical results on Windows and on GitHub (Linux).
 
 | Tool               | Reported | Planted problems found                                                      | Expected | Other reports |
 | ------------------ | -------- | --------------------------------------------------------------------------- | -------- | ------------- |
