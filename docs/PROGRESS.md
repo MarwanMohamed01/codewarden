@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 3 done; step 4 is next)._
+_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-3 of 10 done                    |
+| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-4 of 10 done                    |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -61,6 +61,7 @@ A new chat must be able to continue from this file alone.
 | `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals       |
 | `docs/LEARNING_LOG.md`                 | M0 entry                                                           |
 | `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules  |
+| `benchmarks/sample/`                   | M1 step 4: answer key for the sample repo, and how to use it       |
 
 M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.
@@ -74,6 +75,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 | Scanners in GitHub Actions, agents on Workers                     | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
 | `PROJECT.md` is excluded from Prettier                            | It is Marwan's file                                                                                                                                                            |
 | Separate public sample repo                                       | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
+| Answer key lives here, not in the sample repo                     | Agents reviewing the sample must not be able to read the answers                                                                                                               |
 | Public repo is created at M1 step 3                               | Marwan creates it and pushes                                                                                                                                                   |
 | MIT licence                                                       | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
 | No Claude co-author line, in any repo                             | Marwan's choice. Removed from the first 3 commits too, before the first push                                                                                                   |
@@ -154,10 +156,11 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
 3. ✅ **Create the GitHub repo** (2026-12-30). gitleaks 8.30.1 found no leaks in the full history, Marwan
    created the repo and pushed, and the first CI run passed. Recommended to Marwan: turn on Dependabot
    alerts and SHA pinning, and block force pushes to `main`.
-4. **Sample repo with planted problems.** Decided: a separate public repo with an MIT licence, because
-   planted bugs would fail CodeWarden's own gates. It can grow into the M9 benchmark. Write the answer
-   key of planted problems **before** running any tool. Use only fake secrets; GitHub push protection
-   may block some.
+4. ✅ **Sample repo with planted problems** (2026-12-30). `../codewarden-sample`: a small Express API in
+   TypeScript, MIT, 2 local commits. 36 planted problems and 18 safe look-alikes, listed in
+   `benchmarks/sample/answer-key.json`, written before any scanner ran. A throwaway script confirmed
+   30 behaviours (bugs work, look-alikes are safe). **Waiting for Marwan:** create the public repo
+   `codewarden-sample` and push. It has no CI and no ESLint or knip config yet: that is step 5.
 5. **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
    gitleaks, OSV-Scanner and `npm audit`, Trivy, Dependabot. Each job gets the least permissions it
    needs.
