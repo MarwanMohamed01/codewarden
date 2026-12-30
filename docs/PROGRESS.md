@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint and knip added)._
+_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip and Semgrep added)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -171,7 +171,10 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      anything higher fails the job. All 7 expected problems found, see `benchmarks/sample/RESULTS.md`.
      The first run on GitHub was green in 34 s, with the same results as the PC. ESLint's JSON has full
      paths (`/home/runner/work/codewarden-sample/codewarden-sample/...`): step 7 must make them relative.
-   - Next: Semgrep, then CodeQL.
+   - ✅ Semgrep (2026-12-30): third job, 9 planted problems found (18 expected), 2 false alarms. All its
+     Python packages are locked with checksums in `.github/scanners/semgrep.txt` (sample repo). First
+     run on GitHub: waiting for Marwan's push.
+   - Next: CodeQL.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
 6. **SonarCloud.** _Marwan creates the account and connects the repo; give exact steps._ A token goes

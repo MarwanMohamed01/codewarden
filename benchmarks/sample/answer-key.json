@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/MarwanMohamed01/codewarden-sample",
-  "commit": "2eeab040030245a66eec6ca4d4f2beb0a3504b00",
+  "commit": "d1b58d422c4e3e960ca16f2a3d9f845ed12cc7c5",
   "written": "2026-12-30, before any scanner ran on the sample",
   "planted": [
     {
@@ -20,6 +20,13 @@
       "file": "src/lib/sorting.ts",
       "startLine": 4,
       "endLine": 4,
+      "alsoAt": [
+        {
+          "file": "src/routes/invoices.ts",
+          "startLine": 46,
+          "endLine": 48
+        }
+      ],
       "category": "injection",
       "cwe": "CWE-89",
       "severity": "critical",
@@ -441,6 +448,13 @@
       "file": "src/lib/sorting.ts",
       "startLine": 9,
       "endLine": 9,
+      "alsoAt": [
+        {
+          "file": "src/routes/invoices.ts",
+          "startLine": 36,
+          "endLine": 38
+        }
+      ],
       "category": "injection",
       "looksLike": "SQL text built from a variable",
       "whySafe": "The column comes from a fixed list."

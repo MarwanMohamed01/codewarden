@@ -23,6 +23,8 @@ what the app should do, so they are the best test for the agents.
   example a missing rate limit. Never count it as a false alarm without looking.
 - Never change `expectedTools` after seeing results. The difference between guess and result is
   something we want to learn from.
+- `alsoAt` is a second correct place for the same problem. It was added to `SEC-02` and `SAFE-02` after
+  the Semgrep run, because both start in one file and end in another. No guess was changed.
 - If the sample code changes, update the line numbers and the commit here.
 
 ## Limits
