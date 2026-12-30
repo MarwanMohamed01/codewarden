@@ -2,9 +2,8 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30. ESLint, knip, Semgrep and gitleaks gave identical results on Windows and on GitHub
-(Linux). CodeQL runs only on GitHub, with the same result twice. OSV-Scanner and npm audit ran on Windows
-only so far.
+Run on 2026-12-30. All tools gave identical results on Windows and on GitHub (Linux), with two exceptions:
+CodeQL runs only on GitHub, and Trivy ran on Windows only so far.
 
 | Tool                   | Reported          | Planted problems found                                                      | Expected | Other reports |
 | ---------------------- | ----------------- | --------------------------------------------------------------------------- | -------- | ------------- |
@@ -15,8 +14,9 @@ only so far.
 | gitleaks 8.30.1        | 4                 | 4: KEY-01, KEY-02, KEY-03, KEY-04                                           | 4        | 0             |
 | OSV-Scanner 2.8.1      | 11                | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
 | npm audit (npm 10.9.9) | 3 (11 advisories) | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
+| Trivy 0.77.0           | 16                | 6: KEY-02, KEY-03, DEP-01, DEP-02, INFRA-01, INFRA-02                       | 6        | 0             |
 
-**All seven together:** 22 of the 36 planted problems.
+**All eight together:** 23 of the 36 planted problems.
 
 ## ESLint: the 32 other reports
 
@@ -95,6 +95,20 @@ SEC-06, SEC-07 and SEC-10. Only Semgrep found KEY-01, KEY-02, KEY-03 and INFRA-0
 - **Failures can look clean or normal:** without network, OSV-Scanner still writes an empty results file
   (exit code 127), and npm audit exits with 1, the same code as for problems found. Both jobs check this.
 - OSV's SARIF uses full paths and gives no line number.
+
+## Trivy
+
+- **All 6 expected problems found, no false alarm.** The safe `Dockerfile.seed` got no report.
+- **Only INFRA-01 is new** (base image without a fixed version). The other 5 were already found by other
+  tools, so Trivy's own value here is the `Dockerfile` checks.
+- **16 reports for 6 problems.** The AWS key is reported twice (as a secret and as a configuration
+  mistake). One lodash problem appears under a second name, `NSWG-ECO-516`, that the other two
+  dependency tools do not show.
+- It missed KEY-01: its secret rules look for known formats, not for random text.
+- minimist is not reported, because Trivy skips development packages by default.
+- Its SARIF gives line numbers in `package-lock.json`, which OSV-Scanner's does not.
+- **An empty folder counts as success,** so our job checks the log. It also uses the configuration checks
+  built into this version, not the newest downloaded ones, so results change only when we update.
 
 ## Lesson for step 8
 

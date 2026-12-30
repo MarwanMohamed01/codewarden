@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip, Semgrep, CodeQL, gitleaks, OSV-Scanner and npm audit done)._
+_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip, Semgrep, CodeQL, gitleaks, OSV-Scanner, npm audit and Trivy done)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -182,9 +182,12 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
      results. All 4 planted secrets found, no false alarm. The job also checks the log, because gitleaks
      exits with 0 when git fails. Same results on GitHub.
    - ✅ OSV-Scanner and `npm audit` (2026-12-30): sixth and seventh jobs. Both found the 3 planted packages
-     and nothing else. Both jobs fail when the lookup did not really work. First run on GitHub: waiting
-     for Marwan's push.
-   - Next: Trivy, then Dependabot.
+     and nothing else. Both jobs fail when the lookup did not really work. Same
+     results on GitHub.
+   - ✅ Trivy (2026-12-30): eighth job, packages, secrets and configuration. All 6 expected problems
+     found, no false alarm, only INFRA-01 is new. First run on GitHub: waiting for Marwan's push.
+   - All tools together find 23 of 36.
+   - Next: Dependabot, the last part of step 5.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
 6. **SonarCloud.** _Marwan creates the account and connects the repo; give exact steps._ A token goes
