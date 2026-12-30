@@ -2,13 +2,17 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30. All tools below gave identical results on Windows and on GitHub (Linux).
+Run on 2026-12-30. ESLint, knip and Semgrep gave identical results on Windows and on GitHub (Linux).
+CodeQL runs only on GitHub.
 
 | Tool               | Reported | Planted problems found                                                      | Expected | Other reports |
 | ------------------ | -------- | --------------------------------------------------------------------------- | -------- | ------------- |
 | ESLint 10.17.0     | 36       | 4: SEC-03, SEC-04, SEC-10, QUAL-04                                          | 4        | 32            |
 | knip 6.57.0        | 3        | 3: QUAL-01, QUAL-02, QUAL-03                                                | 3        | 0             |
 | Semgrep CE 1.190.0 | 12       | 9: SEC-01, SEC-02, SEC-05, SEC-11, SEC-15, KEY-01, KEY-02, KEY-03, INFRA-02 | 18       | 3             |
+| CodeQL 2.27.7      | 34       | 9: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-07, SEC-10, SEC-11, SEC-15   | 15       | 25            |
+
+**All four together:** 18 of the 36 planted problems.
 
 ## ESLint: the 32 other reports
 
@@ -47,9 +51,30 @@ YAML, cookie and slow-regex bugs were missed even in the simplest old style. Add
 pins it, and it is only for its MCP feature, which we do not use) and `wcmatch` 8.5.2 (2 medium,
 slowness on hostile patterns). Accepted: the job has a read-only token and a 10-minute limit.
 
+## CodeQL
+
+Suite `security-extended`, chosen before the first run.
+
+- **No false alarm on the safe look-alikes.** It followed the data across two files, so it reported the
+  unsafe sort (SEC-02) and stayed silent about its safe twin (SAFE-02).
+- **The 25 other reports are one remark:** "missing rate limiting", once or twice per route. It is true
+  (nothing limits how often someone may call the app) and we did not plan it. But it is one problem
+  with one fix, not 25. Merging such repeats is a job for the agents.
+- **6 expected problems were missed:** SEC-04, SEC-08, SEC-09, SEC-12, SEC-13, SEC-14. Rules for these kinds of
+  problems did run (for example `js/path-injection`), so why they stayed silent is not known.
+- **Permissions:** `contents: read` is enough. The run shows warnings that `security-events: read` is
+  missing, which it uses for GitHub's feature switches. Left out on purpose: less access, and no
+  surprise changes.
+
+**Semgrep and CodeQL** both found SEC-01, SEC-02, SEC-05, SEC-11 and SEC-15. Only CodeQL found SEC-03,
+SEC-06, SEC-07 and SEC-10. Only Semgrep found KEY-01, KEY-02, KEY-03 and INFRA-02.
+
 ## Lesson for step 8
 
 **The same line does not mean the same problem.** ESLint reports the XSS line (SEC-05) and the SSRF line
 (SEC-06), but only to say that a value may turn into the text `[object Object]`. It did not see the
 attack. Matching by line alone would give ESLint credit it did not earn, so the match must also
 compare the kind of problem.
+
+CodeQL shows it even better: matching by line alone would also credit it with SEC-04, SEC-14, AUTH-01,
+AUTH-02, QUAL-04 and LOGIC-03, only because the rate limit remark covers those lines.

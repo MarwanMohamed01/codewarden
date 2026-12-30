@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip and Semgrep done, CodeQL waiting for its first run)._
+_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip, Semgrep and CodeQL done)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -174,9 +174,10 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    - ✅ Semgrep (2026-12-30): third job, 9 planted problems found (18 expected), 2 false alarms. All its
      Python packages are locked with checksums in `.github/scanners/semgrep.txt` (sample repo). Same
      results on GitHub.
-   - 🔨 CodeQL: fourth job added, version 2.27.7 (the one linked to the action), suite
-     `security-extended`, chosen before any result. No upload to code scanning, so the token stays
-     read-only. It runs only on GitHub: Marwan pushes, then compare the `codeql` artifact with the key.
+   - ✅ CodeQL (2026-12-30): fourth job, version 2.27.7 (linked to the action), suite
+     `security-extended`, no upload to code scanning, read-only token. 9 planted problems found (15
+     expected), no false alarm on a look-alike, 25 repeats of "missing rate limiting". It runs only on
+     GitHub, about 2.5 minutes.
    - Next: gitleaks.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
