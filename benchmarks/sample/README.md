@@ -15,6 +15,14 @@ the answers.
 An empty `expectedTools` means I expect no scanner to find it. These 6 need someone who understands
 what the app should do, so they are the best test for the agents.
 
+Other files:
+
+- **`findings.json`:** all reports in one format, without the messages.
+- **`judgements.json`:** which kind of problem each rule is about, and my verdict on reports that are not
+  in the key. I wrote it after seeing the results, so it is an opinion you can check and dispute.
+- **`MEASUREMENT.md`:** the numbers, made by `npm run measure`.
+- **`RESULTS.md`:** notes per tool.
+
 ## How to use it (M1 step 8)
 
 - A finding matches when it is about the same problem and touches the same lines. `INFRA-02` can be

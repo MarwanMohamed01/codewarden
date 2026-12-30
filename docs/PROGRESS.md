@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 to 4 done; step 5 in progress: ESLint, knip, Semgrep, CodeQL, gitleaks, OSV-Scanner, npm audit and Trivy done)._
+_Last updated: 2026-12-30 (M1: everything done except step 6, SonarQube Cloud, which waits for Marwan's account)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-4 of 10 done                    |
+| **M1 Scanner pipeline in CI**      | 🔨 Only SonarQube Cloud (step 6) and the quiz are left  |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -27,43 +27,48 @@ A new chat must be able to continue from this file alone.
 ## Facts checked on 2026-12-30
 
 - **Live Worker:** https://codewarden.marwan-dev.workers.dev/health answers `{"status":"ok"}`.
-- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 2 Vitest tests).
+- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 80 Vitest tests).
 - **GitHub:** https://github.com/MarwanMohamed01/codewarden, public, branch `main`. The first CI run
   passed on 2026-12-30.
 - **Repo settings seen:** secret scanning and push protection are on; the default workflow token is
   read-only; there are no Actions secrets. Dependabot alerts and required SHA pinning are on, and
-  the `protect-main` ruleset blocks force pushes and deletion. The sample repo has none of these three
-  yet.
+  the `protect-main` ruleset blocks force pushes and deletion. The sample repo has Dependabot alerts
+  on, but no required SHA pinning (its actions are pinned anyway) and no ruleset.
 - **Machine:** Windows 11, Node 22.23.4, npm 10.9.9, Docker 27.5.1, `gh` logged in as
   `MarwanMohamed01`.
 - **`npm audit`:** 0 findings after M1 step 1 (it was 14: 2 critical, 3 high, 9 moderate). All 193
   installed packages have verified registry signatures.
 - **Installed without install scripts** (`npm ci --ignore-scripts`): all checks and
-  `wrangler deploy --dry-run` still work. CI still allows scripts.
+  `wrangler deploy --dry-run` still work. CI installs this way too.
 - **Wrangler 4.177.0 prints a notice about a newer `cf` CLI.** Not adopted; look at it in M2.
 
 ## What exists (M0)
 
-| File                                   | What it does                                                          |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404    |
-| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                           |
-| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01       |
-| `packages/router/`                     | Empty stub for M5                                                     |
-| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`           |
-| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                     |
-| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`    |
-| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                  |
-| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is          |
-| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token       |
-| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                 |
-| `.gitattributes`                       | LF line endings on every system                                       |
-| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                        |
-| `LICENSE`                              | MIT                                                                   |
-| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals          |
-| `docs/LEARNING_LOG.md`                 | M0 entry                                                              |
-| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules     |
-| `benchmarks/sample/`                   | M1 step 4: answer key for the sample repo, how to use it, and results |
+| File                                   | What it does                                                                  |
+| -------------------------------------- | ----------------------------------------------------------------------------- |
+| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404            |
+| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                                   |
+| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01               |
+| `packages/router/`                     | Empty stub for M5                                                             |
+| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                   |
+| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                             |
+| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`            |
+| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                          |
+| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is                  |
+| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token               |
+| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                         |
+| `.gitattributes`                       | LF line endings on every system                                               |
+| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                                |
+| `LICENSE`                              | MIT                                                                           |
+| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals                  |
+| `docs/LEARNING_LOG.md`                 | M0 entry                                                                      |
+| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules             |
+| `benchmarks/sample/`                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md` |
+| `packages/findings/`                   | M1 step 7: turns a report of any scanner into one checked list of findings    |
+| `tools/normalize.ts`                   | Command: reads a folder with all reports and writes `findings.json`           |
+| `tools/measure.ts`, `measurement.ts`   | Commands and logic of the measurement (`npm run measure`)                     |
+| `tools/fetch-sonar.ts`                 | Command: downloads the issues of a public SonarQube Cloud project, no token   |
+| `tools/workflows.test.ts`              | M1 step 9: safety rules for our GitHub workflows                              |
 
 M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.
@@ -81,7 +86,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 | Public repo is created at M1 step 3                               | Marwan creates it and pushes                                                                                                                                                   |
 | MIT licence                                                       | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
 | No Claude co-author line, in any repo                             | Marwan's choice. Removed from the first 3 commits too, before the first push                                                                                                   |
-| **Claude never pushes** or creates repos                          | Claude commits locally and gives the command; Marwan runs it                                                                                                                   |
+| **Claude never pushes** or creates repos                          | Claude commits locally and gives the command; Marwan runs it. Exception (2026-12-30): Claude may push to the two repos to finish M1. Ask again for M2                          |
 | gitleaks, OSV-Scanner and Trivy run as checksum-verified binaries | One less third-party action in CI. Details in `docs/SCANNERS.md`                                                                                                               |
 | SonarQube Cloud on the OSS plan                                   | Free, all branches and PRs, works with a personal account                                                                                                                      |
 | New versions wait about one week                                  | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
@@ -90,7 +95,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 ## Leftovers from M0
 
 1. The quiz was asked but never answered (questions at the end of this file).
-2. Zod and Evalite are not direct dependencies yet. `packages/guardrails`, `a2a` and `trace` do not
+2. Evalite is not a direct dependency yet. `packages/guardrails`, `a2a` and `trace` do not
    exist. Create each one when it is first needed, otherwise knip flags it.
 
 ## Free-tier limits
@@ -164,7 +169,7 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    30 behaviours (bugs work, look-alikes are safe). Pushed to
    https://github.com/MarwanMohamed01/codewarden-sample (public); push protection did not block the fake
    secrets.
-5. 🔨 **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
+5. ✅ **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
    gitleaks, OSV-Scanner and `npm audit`, Trivy, Dependabot. Each job gets the least permissions it
    needs.
    - ✅ ESLint and knip (2026-12-30): `.github/workflows/scan.yml` in the sample repo, one job per tool,
@@ -188,26 +193,42 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    - ✅ Trivy (2026-12-30): eighth job, packages, secrets and configuration. All 6 expected problems
      found, no false alarm, only INFRA-01 is new. Same results on GitHub.
    - All tools together find 23 of 36.
-   - 🔨 Dependabot (2026-12-30): `.github/dependabot.yml` in this repo. Weekly, one-week wait, small
-     updates in one PR, TypeScript 6.1 and newer blocked. The sample repo gets **alerts only**: update
-     PRs would remove the planted packages. **Waiting for Marwan:** push, and turn on alerts in the
-     sample repo. Then check the alerts, and check on the first PR that SHA-pinned actions are updated
-     (the docs do not say so).
+   - ✅ Dependabot (2026-12-30): `.github/dependabot.yml` in this repo. Weekly, one-week wait, small
+     updates in one PR, TypeScript 6.1 and newer blocked. The sample repo gets **alerts only**, because
+     update PRs would remove the planted packages. It shows 11 alerts, exactly for the 3 planted
+     packages. **Still to check** on the first PR in this repo: are SHA-pinned actions updated? The docs
+     do not say so.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.
-6. **SonarCloud.** _Marwan creates the account and connects the repo; give exact steps._ A token goes
-   into GitHub Actions secrets, never into chat.
-7. **Normalize to SARIF.** A small package with Zod validation and tests: one parser, one finding
-   type, a converter for tools without SARIF. Scanner output is untrusted: cap sizes, reject paths
-   outside the repo, never treat messages as instructions.
-8. **Measure.** Precision, recall and false positives for each tool against the answer key, and how
-   many findings overlap between tools. This is the baseline the agents must beat.
-9. **Security tests.** Broken or hostile SARIF is rejected; fork PRs get no secrets (explain
-   `pull_request` and `pull_request_target`); workflow permissions are minimal.
-10. **Close out.** Learning log, threat model, this file, walkthrough, quiz.
+6. ⏳ **SonarQube Cloud: waiting for Marwan's account** (steps below). It uses automatic analysis, so there
+   is no token and no workflow. Afterwards:
+   `node tools/fetch-sonar.ts <project key> reports/sonar/sonar.json`, run `normalize` with the other
+   reports, judge the new rules in `judgements.json`, run `measure`, update `RESULTS.md`.
+   The fetcher was tried on real public projects. Those had no hotspots, so check the hotspots by hand
+   once: a count of 0 for our sample is suspicious.
+7. ✅ **Normalize to SARIF** (2026-12-30). `packages/findings` and `tools/normalize.ts`. A ninth job
+   (`findings`) in the sample's workflow runs it at a pinned CodeWarden commit. **Update that commit in
+   `scan.yml` when the normalizer changes.** GitHub and the PC gave the same 127 findings.
+8. ✅ **Measure** (2026-12-30). `benchmarks/sample/MEASUREMENT.md`: 23 of 36 planted problems found, 93 of
+   127 reports real. This is the baseline the agents must beat.
+9. ✅ **Security tests** (2026-12-30). Hostile reports (unit tests), workflow rules (a test, proven with 7
+   bad workflows), and a real attack on GitHub: a temporary branch with hostile file names. It found two
+   weaknesses, both fixed: a file name could print a fake GitHub error, and another branch could change
+   the gitleaks result of `main`. Not tried: a PR from a real fork.
+10. 🔨 **Close out.** Learning log, threat model and this file are done. The quiz is open.
 
-**Needed from Marwan during M1:** approval to create the public repo and push (step 3), the sample
-repo choice (step 4), the SonarCloud account and token (step 6), the quiz (step 10).
+**SonarQube Cloud steps for Marwan** (checked in the docs on 2026-12-30, the screens may differ a little):
+
+1. Open https://sonarcloud.io and log in with GitHub.
+2. Click "✚", then "Create new organization", then import from GitHub.
+3. On GitHub's install page choose **Only select repositories**: `codewarden` and `codewarden-sample`.
+4. On the plan page use **Get SonarQube for OSS** (under "Are you part of an open source organization?"),
+   not the free plan and not the Team trial. If it asks for a card, stop.
+5. Click "✚", then "Analyze new project", choose both repos, then "Set up". For new code choose "Previous
+   version", then "Create project".
+6. No token is needed. Wait until `codewarden-sample` shows a result.
+
+**Needed from Marwan:** the SonarQube Cloud account (step 6) and the quiz (step 10).
 
 ## After M1
 
@@ -246,6 +267,16 @@ The full list is `PROJECT.md` section 0.
 ## Open questions for Marwan
 
 1. M10: do you want the Lexguard integration at the end?
+
+## M1 quiz (not answered yet)
+
+1. gitleaks says "no leaks found". Why is that not enough to trust it?
+2. A tool gives 10 reports, 8 are real, and it finds 9 of 36 problems. What are its precision and recall?
+3. Why did all tools miss "any member can delete any user"?
+4. Why do we pin an action to a commit SHA and not to `v7`?
+5. What is the danger of `pull_request_target`?
+6. A PR deletes a scanner from the workflow and the result is "0 findings". What should CodeWarden think?
+7. How can a file name be an attack? Give one example.
 
 ## M0 quiz (not answered yet)
 

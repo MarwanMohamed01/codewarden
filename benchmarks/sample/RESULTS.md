@@ -1,6 +1,6 @@
 # Scanner results on codewarden-sample
 
-First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
+First look, filled in tool by tool during M1 step 5. The exact measurement is in `MEASUREMENT.md`.
 
 Run on 2026-12-30. All tools gave identical results on Windows and on GitHub (Linux). CodeQL runs
 only on GitHub, with the same result every time.

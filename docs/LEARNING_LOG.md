@@ -28,3 +28,56 @@ and a hello-world Worker deployed to Cloudflare (`/health` returns `{"status":"o
 ### Still unclear / questions
 
 (Add your own here.)
+
+## M1: Scanner pipeline in CI
+
+### What we built
+
+A sample app with 36 planted problems and 18 safe look-alikes, an answer key, a workflow that runs
+eight scanners on it, a package that turns every report into one format, and a program that measures
+each tool. SonarQube Cloud is prepared, but not connected yet.
+
+### New words, in plain language
+
+- **SAST:** a tool that reads code without running it, to find security problems.
+- **SARIF:** a common file format for scanner results. One reader can then handle many tools.
+- **Answer key:** what is really wrong in the sample, written before any tool ran.
+- **False alarm (false positive):** a report about code that is fine.
+- **Precision:** how many of the reports are real. **Recall:** how many of the real problems were found.
+- **Taint tracking:** following a user's input from where it enters to where it is used.
+- **Checksum:** the fingerprint of a file. It proves that a download is the file we chose.
+- **Pinning:** naming one exact version, so nobody can swap it silently.
+- **Artifact:** a file that a workflow run saves.
+- **Exit code:** the number a program returns at the end. 0 usually means success.
+- **Fork PR:** a change proposed from somebody else's copy of the repo. Its content is hostile until
+  proven otherwise.
+
+### What I learned
+
+- **Eight tools together found 23 of 36 problems.** No tool found more than 9 alone. The numbers are in
+  `benchmarks/sample/MEASUREMENT.md`.
+- **Scanners do not know the rules of the app.** "Any member can delete any user" looks like normal code.
+  All 6 problems of this kind were missed. This is where agents must add value.
+- **A missed bug is not a safe bug.** Six security bugs that I expected a tool to find were found by none.
+  Semgrep finds a bug written one way and misses it written another way.
+- **"Found nothing" and "checked nothing" can look the same.** gitleaks says "no leaks found" when git
+  fails. OSV-Scanner writes an empty report without network. Trivy accepts an empty folder. Every job
+  must prove that it really scanned.
+- **The same line is not the same problem.** ESLint reports the XSS line, but for a style reason. Matching
+  by line alone would give it credit it did not earn.
+- **One problem can make 25 reports.** CodeQL repeats "missing rate limiting" for every route.
+- **The official severity is not the real risk.** The only "critical" package is used by one developer
+  script.
+- **Scanner output is hostile input.** A file name or message can carry line breaks, hidden characters or
+  text that looks like a command.
+- **An attack on the real system finds what unit tests miss.** A branch with hostile file names showed two
+  weaknesses that all my tests had passed: a file name with a line break could print a fake GitHub error,
+  and gitleaks scanned every branch, so one branch could turn `main` red.
+- **Tests must include the broken cases.** They caught two mistakes in my own work: a Trivy check that
+  refused a good scan, and a text cleaner that left double spaces.
+
+### Still unclear / questions
+
+- Why CodeQL missed 6 problems for which it ran a rule.
+- Why Semgrep missed the command injection in `files.ts` but found it in every small test.
+- Whether Dependabot updates actions that are pinned by SHA. The first PR will show it.

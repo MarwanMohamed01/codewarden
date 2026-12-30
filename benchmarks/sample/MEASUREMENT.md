@@ -1,7 +1,7 @@
 # Measurement of the scanners
 
 Made by `npm run measure` from `findings.json`, `answer-key.json` and `judgements.json`. Do not edit it
-by hand. Sample commit: `3ebb85b`.
+by hand. Sample commit: `1beca1f`.
 
 ## Each tool
 
