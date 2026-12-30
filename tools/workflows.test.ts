@@ -58,4 +58,12 @@ describe.each(files)('%s', (name) => {
       expect(line).toContain('--ignore-scripts');
     }
   });
+
+  it('turns GitHub commands off before a tool prints file names', () => {
+    for (const step of text.split(/\n {6}- /)) {
+      const tool = step.search(/\b(?:npm (?:run|test)|npx|node [\w./-]+\.ts)\b/);
+      if (tool === -1) continue;
+      expect(step.slice(0, tool)).toContain('echo "::stop-commands::$(openssl rand -hex 16)"');
+    }
+  });
 });
