@@ -31,8 +31,9 @@ A new chat must be able to continue from this file alone.
 - **GitHub:** https://github.com/MarwanMohamed01/codewarden, public, branch `main`. The first CI run
   passed on 2026-12-30.
 - **Repo settings seen:** secret scanning and push protection are on; the default workflow token is
-  read-only; there are no Actions secrets. Off or missing: Dependabot alerts, required SHA pinning for
-  actions, any rule that protects `main`.
+  read-only; there are no Actions secrets. Dependabot alerts and required SHA pinning are on, and
+  the `protect-main` ruleset blocks force pushes and deletion. The sample repo has none of these three
+  yet.
 - **Machine:** Windows 11, Node 22.23.4, npm 10.9.9, Docker 27.5.1, `gh` logged in as
   `MarwanMohamed01`.
 - **`npm audit`:** 0 findings after M1 step 1 (it was 14: 2 critical, 3 high, 9 moderate). All 193
@@ -159,8 +160,9 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
 4. ✅ **Sample repo with planted problems** (2026-12-30). `../codewarden-sample`: a small Express API in
    TypeScript, MIT, 2 local commits. 36 planted problems and 18 safe look-alikes, listed in
    `benchmarks/sample/answer-key.json`, written before any scanner ran. A throwaway script confirmed
-   30 behaviours (bugs work, look-alikes are safe). **Waiting for Marwan:** create the public repo
-   `codewarden-sample` and push. It has no CI and no ESLint or knip config yet: that is step 5.
+   30 behaviours (bugs work, look-alikes are safe). Pushed to
+   https://github.com/MarwanMohamed01/codewarden-sample (public); push protection did not block the fake
+   secrets. It has no CI and no ESLint or knip config yet: that is step 5.
 5. **Scanners, one at a time,** each explained before and after: ESLint, knip, Semgrep, CodeQL,
    gitleaks, OSV-Scanner and `npm audit`, Trivy, Dependabot. Each job gets the least permissions it
    needs.
