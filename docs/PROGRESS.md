@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 steps 1 and 2 done; step 3 is next)._
+_Last updated: 2026-12-30 (M1 steps 1 and 2 done; step 3 waits for the first push)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -59,7 +59,7 @@ A new chat must be able to continue from this file alone.
 | `docs/LEARNING_LOG.md`                 | M0 entry                                                           |
 | `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules  |
 
-M0 commits: `d6bfadf` (scaffold), `be34dc5` (learning log), `cc09d71` (this file). For M1, see
+M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.
 
 ## Decisions so far
@@ -71,9 +71,10 @@ M0 commits: `d6bfadf` (scaffold), `be34dc5` (learning log), `cc09d71` (this file
 | Scanners in GitHub Actions, agents on Workers                     | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
 | `PROJECT.md` is excluded from Prettier                            | It is Marwan's file                                                                                                                                                            |
 | Separate public sample repo                                       | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
-| Public repo is created at M1 step 3                               | Marwan agreed on the timing. **Ask again just before creating it and pushing**                                                                                                 |
+| Public repo is created at M1 step 3                               | Marwan creates it and pushes                                                                                                                                                   |
 | MIT licence                                                       | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
-| No Claude co-author line in commits                               | Marwan's choice on 2026-12-30. The first 3 commits keep theirs                                                                                                                 |
+| No Claude co-author line, in any repo                             | Marwan's choice. Removed from the first 3 commits too, before the first push                                                                                                   |
+| **Claude never pushes** or creates repos                          | Claude commits locally and gives the command; Marwan runs it                                                                                                                   |
 | gitleaks, OSV-Scanner and Trivy run as checksum-verified binaries | One less third-party action in CI. Details in `docs/SCANNERS.md`                                                                                                               |
 | SonarQube Cloud on the OSS plan                                   | Free, all branches and PRs, works with a personal account                                                                                                                      |
 | New versions wait about one week                                  | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
@@ -147,8 +148,9 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    renamed to `main`, `.gitattributes`, `.npmrc` and `LICENSE` added.
 2. ✅ **Check the tools first** (2026-12-30). Results in `docs/SCANNERS.md`. The sample repo needs an
    OSI licence as well, because CodeQL's terms require it.
-3. **Create the GitHub repo.** Scan the full history for secrets first. _Marwan says when, and
-   approves the public repo and the push._ Then see CI run for the first time.
+3. 🔨 **Create the GitHub repo.** gitleaks 8.30.1 scanned the full history on 2026-12-30: no leaks, and
+   no real email address in it. Waiting for Marwan to create the repo and push. Then check the first
+   CI run.
 4. **Sample repo with planted problems.** Decision for Marwan: a separate public repo (recommended:
    planted bugs would fail CodeWarden's own gates, and it can grow into the M9 benchmark) or a folder
    here. Write the answer key of planted problems **before** running any tool. Use only fake secrets;
@@ -201,7 +203,8 @@ The full list is `PROJECT.md` section 0.
 - Free only, no card. Check limits in the official docs before depending on them.
 - No secrets in chat. Marwan creates accounts and enters credentials; give exact steps and wait.
 - Each milestone ends with security tests, a measurement, a learning log entry and a short quiz.
-- Small commits. Ask before anything public: creating a repo, pushing, deploying.
+- Small commits, without a Claude co-author line. Claude never creates a repo or pushes: give Marwan
+  the command and wait. Ask before deploying.
 
 ## Open questions for Marwan
 
