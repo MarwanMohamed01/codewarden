@@ -169,7 +169,8 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
    - ✅ ESLint and knip (2026-12-30): `.github/workflows/scan.yml` in the sample repo, one job per tool,
      read-only token, results saved as downloadable files. Exit code 1 (problems found) is accepted;
      anything higher fails the job. All 7 expected problems found, see `benchmarks/sample/RESULTS.md`.
-     First run on GitHub: waiting for Marwan's push.
+     The first run on GitHub was green in 34 s, with the same results as the PC. ESLint's JSON has full
+     paths (`/home/runner/work/codewarden-sample/codewarden-sample/...`): step 7 must make them relative.
    - Next: Semgrep, then CodeQL.
    - After any change to the sample, update lines and commit in the answer key. Never change
      `expectedTools`.

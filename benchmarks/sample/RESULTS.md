@@ -2,7 +2,8 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30 against sample commit `2eeab04`, on Windows.
+Run on 2026-12-30 against sample commit `2eeab04`, on Windows and on
+GitHub (Linux), with identical results.
 
 | Tool           | Reported | Planted problems found             | Expected | Other reports |
 | -------------- | -------- | ---------------------------------- | -------- | ------------- |
