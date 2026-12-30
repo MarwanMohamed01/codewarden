@@ -1,5 +1,31 @@
 {
+  "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "codewarden",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "minify": true,
+  // Without this, every version would also get its own public address.
+  "preview_urls": false,
+  "vars": {
+    // Only these repos may use CodeWarden: MarwanMohamed01/codewarden-sample.
+    // An id never changes. A name can be given up and taken by somebody else.
+    "ALLOWED_REPOSITORY_IDS": [1518311130],
+    // The upload job must ask GitHub for a token made for exactly this address.
+    "OIDC_AUDIENCE": "https://codewarden.marwan-dev.workers.dev",
+  },
+  // Wrangler refuses to deploy while this secret is missing.
+  "secrets": { "required": ["GITHUB_WEBHOOK_SECRET"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "codewarden",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Every day at 03:17 UTC: delete old rows.
+  "triggers": { "crons": ["17 3 * * *"] },
+  // Keep our own log lines, but not the automatic ones, which contain request headers.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
 }

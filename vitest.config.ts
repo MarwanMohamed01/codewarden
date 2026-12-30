@@ -1,5 +1,34 @@
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-  test: { include: ['apps/**/*.test.ts', 'packages/**/*.test.ts', 'tools/**/*.test.ts'] },
+  test: {
+    projects: [
+      {
+        test: {
+          name: 'node',
+          include: ['packages/**/*.test.ts', 'tools/**/*.test.ts'],
+        },
+      },
+      {
+        // These tests run inside workerd, the program that Cloudflare itself uses, with a local D1.
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: './apps/worker/wrangler.jsonc' },
+            miniflare: {
+              bindings: {
+                GITHUB_WEBHOOK_SECRET: 'only-for-tests-only-for-tests-only-for-tests',
+                TEST_MIGRATIONS: await readD1Migrations('./apps/worker/migrations'),
+              },
+            },
+          })),
+        ],
+        test: {
+          name: 'worker',
+          include: ['apps/worker/**/*.test.ts'],
+          setupFiles: ['./apps/worker/test/setup.ts'],
+        },
+      },
+    ],
+  },
 });

@@ -18,10 +18,12 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run knip && npm test",
     "normalize": "node tools/normalize.ts",
+    "attack": "node tools/attack.ts",
     "measure": "node tools/measure.ts",
     "fetch-sonar": "node tools/fetch-sonar.ts"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.13.2",
     "@cloudflare/workers-types": "5.20261217.1",
     "@codewarden/findings": "*",
     "@types/node": "22.20.8",

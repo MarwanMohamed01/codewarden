@@ -2,7 +2,7 @@ import tseslint from 'typescript-eslint';
 import security from 'eslint-plugin-security';
 
 export default tseslint.config(
-  { ignores: ['node_modules', 'dist', '.wrangler', 'coverage'] },
+  { ignores: ['node_modules', '**/dist', '**/.wrangler', 'coverage'] },
   ...tseslint.configs.strictTypeChecked,
   security.configs.recommended,
   {

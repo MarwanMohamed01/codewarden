@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 finished and verified, quiz skipped for now. Next: M2, which has no plan yet)._
+_Last updated: 2026-12-30 (M2 is built on the PC; the live part is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -14,7 +14,7 @@ A new chat must be able to continue from this file alone.
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
-| **M2 GitHub App plumbing**         | ⏭️ Next. No plan yet, nothing built                     |
+| **M2 GitHub App plumbing**         | 🔨 Built and tested on the PC, not live yet             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
@@ -26,39 +26,44 @@ A new chat must be able to continue from this file alone.
 
 ## Start here: M2
 
-**State at the handover (2026-12-30):** both repos are clean and equal to GitHub, all checks and the last
-workflow runs on `main` are green, there are no open PRs, no repo secrets and no co-author lines, and the
-live Worker answers. The Worker is still the hello-world from M0.
+**State (2026-12-30):** all code of M2 is written, tested on the PC and committed, but **not pushed and not
+deployed**. The live Worker is still the hello-world from M0. On 2026-12-30 Marwan lifted the stop after
+every step for M2: work on, and stop only when Marwan must do something. Marwan still pushes, and Claude
+asks before deploying.
 
-**First, do not build.** Read the files named at the top, check the repo state, ask Marwan the open
-questions, explain M2 in simple words, and propose a plan of small steps. Build only after Marwan's OK.
+**M2 plan:**
 
-**Goal of M2** (`PROJECT.md` section 9): Marwan registers a GitHub App. The Worker receives webhooks and
-checks their signature. The Action sends its findings to the Worker, and the Worker can prove who sent
-them. The same message arriving twice does no harm.
+1. ✅ Prepare: `ci.yml` turns GitHub commands off; Worker tests run inside the real runtime (workerd).
+2. ✅ Signature check of webhooks (`signature.ts`).
+3. ✅ D1 tables and duplicate check (`migrations/0001_init.sql`, `store.ts`).
+4. ✅ Webhook receiver (`webhook.ts`).
+5. ⏭️ Go live. Marwan sets the secret `GITHUB_WEBHOOK_SECRET`. Then create the D1 database `codewarden`, put
+   its id in `wrangler.jsonc` (now zeros), apply the migration with `--remote`, deploy.
+6. ⏭️ Marwan registers the App and installs it on the sample repo only.
+7. ✅ OIDC check of the Action (`oidc.ts`).
+8. ✅ Findings receiver (`findings.ts`).
+9. ✅ Job `upload` in the sample's `scan.yml`. Push it only after the deploy, otherwise the job fails.
+10. ⏭️ Attack the live Worker: `npm run attack -- <address>`. On the PC 14 of 14 attacks were refused.
+11. ⏭️ Measure: a real PR, a redelivered webhook, a rerun of the workflow, CPU time against 10 ms.
+12. ⏭️ Close out: learning log, threat model, this file, quiz.
 
-**What M1 gives M2:**
+**Decisions of M2** (Marwan accepted all on 2026-12-30):
 
-- `packages/findings`: `findingSchema` and `readReport`. The Worker must check uploaded findings again with
-  its own limits. It must not trust that the Action did it.
-- The `findings` job in the sample's `scan.yml` already makes one `findings.json` (127 findings, without
-  Sonar). This is the file to send.
-- `tools/workflows.test.ts` allows no secrets and only `contents: read`. OIDC would need `id-token: write`
-  and HMAC would need a secret, so this test must be changed on purpose, for one job only.
-
-**To decide in M2, with Marwan:**
-
-1. OIDC (GitHub signs a short-lived proof of which workflow is running) or HMAC (a shared secret) for the
-   upload. Check in the GitHub docs what each can do on a PR from a fork.
-2. Where to keep the ids of messages already seen, and for how long.
-3. Which permissions and events the App needs. Start with the fewest.
-4. Whether Claude may push in M2 (see "Working rules").
+| Decision                                                                                   | Why                                                               |
+| ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| OIDC for the upload, not HMAC                                                              | No secret to store or leak, and it proves which run sent the file |
+| Uploads of fork and Dependabot PRs are skipped                                             | GitHub gives them no token and no secrets. Decide in M7           |
+| D1, rows kept 30 days                                                                      | GitHub can send a message again for 3 days                        |
+| Duplicates are found by the fingerprint of the body                                        | GitHub signs the body, not the delivery id                        |
+| App `codewarden-marwan`: Pull requests read-only, event `pull_request`, only on the sample | Fewest rights                                                     |
+| The Worker does not get the private key of the App in M2                                   | It does not call GitHub yet                                       |
+| `jose` checks the tokens                                                                   | Well tested; writing our own is risky                             |
+| Stay with Wrangler, not the new `cf` CLI                                                   | Wrangler does all we need                                         |
 
 **Known gaps to keep in mind:**
 
 - A PR can change its own scan, so findings from a PR are only claims by its author, and an empty list
   does not mean "safe".
-- CodeWarden's own `ci.yml` can still print a fake GitHub error from a hostile file name.
 - A real PR from a fork was never tried. It needs a second GitHub account.
 - The first Dependabot PR must show whether SHA-pinned actions are updated.
 
@@ -170,7 +175,7 @@ not a dependency: never import from it, and copy code only when Marwan asks.
 
 **They affect tooling:**
 
-- Stable Evalite (0.19.0) needs Vitest 4; this repo has Vitest 5.1.0 (D4). Choose between Vitest 4
+- Stable Evalite (0.19.0) needs Vitest 4; this repo has Vitest 5.1.2 (D4). Choose between Vitest 4
   with stable Evalite and Vitest 5 with the Evalite v1 beta before the first eval.
 - typescript-eslint supported TypeScript below 6.1 (D4). Dependabot needs `ignore` rules for blocked
   upgrades (D9).

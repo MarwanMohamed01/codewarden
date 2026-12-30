@@ -20,9 +20,21 @@ describe.each(files)('%s', (name) => {
     expect(text).not.toMatch(/pull_request_target|workflow_run/);
   });
 
-  it('may only read the code, and no job asks for more', () => {
+  it('may only read the code, except the job "upload"', () => {
     expect(text).toMatch(/^permissions:\n {2}contents: read\n(?! )/m);
-    expect(text.match(/permissions:/g)).toHaveLength(1);
+    const jobs = text.slice(text.search(/^jobs:$/m)).split(/\n(?= {2}[\w-]+:)/);
+    for (const job of jobs.filter((j) => /permissions["']?\s*:/.test(j))) {
+      expect(job).toMatch(/^ {2}upload:\n/);
+      // Exactly one right: asking GitHub for a token that says which run this is.
+      expect(job.match(/permissions/g)).toHaveLength(1);
+      expect(job).toMatch(/^ {4}permissions:\n {6}id-token: write\n {4}\w/m);
+      // Whoever runs code in this job can use the token, so no code of the repo and no packages.
+      expect(job).not.toMatch(/actions\/checkout|\b(?:npm|npx|node|pip|python3?|bash|sh)\b/);
+      expect(
+        job.match(/uses: .*/g)?.every((use) => use.includes('actions/download-artifact@')),
+      ).toBe(true);
+    }
+    expect(text.slice(0, text.search(/^jobs:$/m)).match(/permissions/g)).toHaveLength(1);
   });
 
   it('uses no secrets', () => {
