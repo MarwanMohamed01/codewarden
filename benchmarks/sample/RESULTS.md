@@ -2,18 +2,21 @@
 
 First look, filled in tool by tool during M1 step 5. The exact measurement comes in step 8.
 
-Run on 2026-12-30. ESLint, knip and Semgrep gave identical results on Windows and on GitHub (Linux).
-CodeQL runs only on GitHub. gitleaks ran on Windows only so far.
+Run on 2026-12-30. ESLint, knip, Semgrep and gitleaks gave identical results on Windows and on GitHub
+(Linux). CodeQL runs only on GitHub, with the same result twice. OSV-Scanner and npm audit ran on Windows
+only so far.
 
-| Tool               | Reported | Planted problems found                                                      | Expected | Other reports |
-| ------------------ | -------- | --------------------------------------------------------------------------- | -------- | ------------- |
-| ESLint 10.17.0     | 36       | 4: SEC-03, SEC-04, SEC-10, QUAL-04                                          | 4        | 32            |
-| knip 6.57.0        | 3        | 3: QUAL-01, QUAL-02, QUAL-03                                                | 3        | 0             |
-| Semgrep CE 1.190.0 | 12       | 9: SEC-01, SEC-02, SEC-05, SEC-11, SEC-15, KEY-01, KEY-02, KEY-03, INFRA-02 | 18       | 3             |
-| CodeQL 2.27.7      | 34       | 9: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-07, SEC-10, SEC-11, SEC-15   | 15       | 25            |
-| gitleaks 8.30.1    | 4        | 4: KEY-01, KEY-02, KEY-03, KEY-04                                           | 4        | 0             |
+| Tool                   | Reported          | Planted problems found                                                      | Expected | Other reports |
+| ---------------------- | ----------------- | --------------------------------------------------------------------------- | -------- | ------------- |
+| ESLint 10.17.0         | 36                | 4: SEC-03, SEC-04, SEC-10, QUAL-04                                          | 4        | 32            |
+| knip 6.57.0            | 3                 | 3: QUAL-01, QUAL-02, QUAL-03                                                | 3        | 0             |
+| Semgrep CE 1.190.0     | 12                | 9: SEC-01, SEC-02, SEC-05, SEC-11, SEC-15, KEY-01, KEY-02, KEY-03, INFRA-02 | 18       | 3             |
+| CodeQL 2.27.7          | 34                | 9: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-07, SEC-10, SEC-11, SEC-15   | 15       | 25            |
+| gitleaks 8.30.1        | 4                 | 4: KEY-01, KEY-02, KEY-03, KEY-04                                           | 4        | 0             |
+| OSV-Scanner 2.8.1      | 11                | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
+| npm audit (npm 10.9.9) | 3 (11 advisories) | 3: DEP-01, DEP-02, DEP-03                                                   | 3        | 0             |
 
-**All five together:** 19 of the 36 planted problems.
+**All seven together:** 22 of the 36 planted problems.
 
 ## ESLint: the 32 other reports
 
@@ -79,6 +82,19 @@ SEC-06, SEC-07 and SEC-10. Only Semgrep found KEY-01, KEY-02, KEY-03 and INFRA-0
 - **It can fail silently.** When git fails, gitleaks 8.30.1 logs an error but still says "no leaks found"
   and exits with 0, whatever `--exit-code` says. So our job also checks the log.
 - `--redact` hides the secret values in the results file. Checked: none of the 4 values is in it.
+
+## OSV-Scanner and npm audit
+
+- Both report the same 11 advisories in the same 3 packages: 5 for lodash, 5 for js-yaml, 1 for minimist.
+  Running both adds no new problem here, which was expected: both use the GitHub Advisory Database.
+- **Counting differs:** npm audit gives one result per package, OSV-Scanner one per advisory. Step 7 must
+  group them.
+- **The official severity is not the real risk.** minimist is rated critical (9.8), but only a developer
+  script uses it (DEP-03: low). lodash and js-yaml are rated lower and handle text from users. OSV's JSON
+  marks minimist as `dev`, its SARIF does not.
+- **Failures can look clean or normal:** without network, OSV-Scanner still writes an empty results file
+  (exit code 127), and npm audit exits with 1, the same code as for problems found. Both jobs check this.
+- OSV's SARIF uses full paths and gives no line number.
 
 ## Lesson for step 8
 
