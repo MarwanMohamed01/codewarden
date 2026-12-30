@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M1 step 1 done; step 2 is next)._
+_Last updated: 2026-12-30 (M1 steps 1 and 2 done; step 3 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -13,7 +13,7 @@ A new chat must be able to continue from this file alone.
 | Milestone                          | Status                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
-| **M1 Scanner pipeline in CI**      | 🔨 In progress: step 1 of 10 done                       |
+| **M1 Scanner pipeline in CI**      | 🔨 In progress: steps 1-2 of 10 done                    |
 | M2 GitHub App plumbing             | Not started                                             |
 | M3 GitHub MCP server               | Not started                                             |
 | M4 Agents                          | Not started                                             |
@@ -57,24 +57,27 @@ A new chat must be able to continue from this file alone.
 | `LICENSE`                              | MIT                                                                |
 | `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals       |
 | `docs/LEARNING_LOG.md`                 | M0 entry                                                           |
+| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules  |
 
 M0 commits: `d6bfadf` (scaffold), `be34dc5` (learning log), `cc09d71` (this file). For M1, see
 `git log`.
 
 ## Decisions so far
 
-| Decision                                      | Why                                                                                                                                                                            |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| npm, with workspaces                          | Marwan's choice                                                                                                                                                                |
-| Evalite, not Promptfoo                        | Our evals are custom code, and Evalite runs on Vitest. **Not installed yet**                                                                                                   |
-| Scanners in GitHub Actions, agents on Workers | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
-| `PROJECT.md` is excluded from Prettier        | It is Marwan's file                                                                                                                                                            |
-| Separate public sample repo                   | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
-| Public repo is created at M1 step 3           | Marwan agreed on the timing. **Ask again just before creating it and pushing**                                                                                                 |
-| MIT licence                                   | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
-| No Claude co-author line in commits           | Marwan's choice on 2026-12-30. The first 3 commits keep theirs                                                                                                                 |
-| New versions wait about one week              | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
-| Actions are pinned to commit SHAs             | Tags can be moved: 76 of 77 `trivy-action` tags were hijacked in March 2026                                                                                                    |
+| Decision                                                          | Why                                                                                                                                                                            |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| npm, with workspaces                                              | Marwan's choice                                                                                                                                                                |
+| Evalite, not Promptfoo                                            | Our evals are custom code, and Evalite runs on Vitest. **Not installed yet**                                                                                                   |
+| Scanners in GitHub Actions, agents on Workers                     | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
+| `PROJECT.md` is excluded from Prettier                            | It is Marwan's file                                                                                                                                                            |
+| Separate public sample repo                                       | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
+| Public repo is created at M1 step 3                               | Marwan agreed on the timing. **Ask again just before creating it and pushing**                                                                                                 |
+| MIT licence                                                       | Simple, and Sonar's OSS plan is for OSI-licensed repos                                                                                                                         |
+| No Claude co-author line in commits                               | Marwan's choice on 2026-12-30. The first 3 commits keep theirs                                                                                                                 |
+| gitleaks, OSV-Scanner and Trivy run as checksum-verified binaries | One less third-party action in CI. Details in `docs/SCANNERS.md`                                                                                                               |
+| SonarQube Cloud on the OSS plan                                   | Free, all branches and PRs, works with a personal account                                                                                                                      |
+| New versions wait about one week                                  | A hijacked release may not be noticed on day one. Use `npm install --before=<date>`. Exception: `minimatch` 11.0.25 (5 days old), the oldest version without the known DoS bug |
+| Actions are pinned to commit SHAs                                 | Tags can be moved: 76 of 77 `trivy-action` tags were hijacked in March 2026                                                                                                    |
 
 ## Leftovers from M0
 
@@ -86,20 +89,20 @@ M0 commits: `d6bfadf` (scaffold), `be34dc5` (learning log), `cc09d71` (this file
 
 Read in the official docs on 2026-11-03. **Check again before a milestone depends on one.**
 
-| Service         | Free allowance                                                                                |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| Workers         | 10 ms CPU per request, 100,000 requests/day, 50 external subrequests, 128 MB, 5 cron triggers |
-| Durable Objects | SQLite-backed only; 100,000 requests, 5M rows read, 100,000 rows written per day; 5 GB        |
-| Workflows       | 10 ms CPU per step, 1,024 steps, 100 running at once, state kept 3 days                       |
-| Queues          | 10,000 operations/day, messages kept 24 hours                                                 |
-| D1              | 500 MB per database, 5 GB total, 10 databases, 5M rows read and 100,000 written per day       |
-| Vectorize       | 5M stored and 30M queried dimensions per month                                                |
-| Workers AI      | 10,000 Neurons/day, then calls fail                                                           |
-| AI Gateway      | Caching, rate limiting and analytics are free                                                 |
-| GitHub Actions  | Standard runners are free on public repos                                                     |
-| SonarCloud      | Free for public projects. Free plan: main branch, and PRs that target main                    |
-| Gemini          | No billing account needed; per-model limits only show in AI Studio                            |
-| Groq            | Not confirmed: the page did not separate free limits from Developer-plan limits               |
+| Service         | Free allowance                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| Workers         | 10 ms CPU per request, 100,000 requests/day, 50 external subrequests, 128 MB, 5 cron triggers     |
+| Durable Objects | SQLite-backed only; 100,000 requests, 5M rows read, 100,000 rows written per day; 5 GB            |
+| Workflows       | 10 ms CPU per step, 1,024 steps, 100 running at once, state kept 3 days                           |
+| Queues          | 10,000 operations/day, messages kept 24 hours                                                     |
+| D1              | 500 MB per database, 5 GB total, 10 databases, 5M rows read and 100,000 written per day           |
+| Vectorize       | 5M stored and 30M queried dimensions per month                                                    |
+| Workers AI      | 10,000 Neurons/day, then calls fail                                                               |
+| AI Gateway      | Caching, rate limiting and analytics are free                                                     |
+| GitHub Actions  | Standard runners are free on public repos                                                         |
+| SonarCloud      | OSS plan: public projects under an open-source licence, all branches and PRs (checked 2026-12-30) |
+| Gemini          | No billing account needed; per-model limits only show in AI Studio                                |
+| Groq            | Not confirmed: the page did not separate free limits from Developer-plan limits                   |
 
 ## Lessons from Lexguard
 
@@ -142,17 +145,8 @@ Marwan agreed to this plan. Stop after each step and wait for the OK.
 
 1. ✅ **Clean the base** (2026-12-30). Audit findings fixed, versions and actions pinned, branch
    renamed to `main`, `.gitattributes`, `.npmrc` and `LICENSE` added.
-2. **Check the tools first.** Official docs for each scanner: free for public repos, licence, current
-   version, SARIF output, known security incidents (scanner actions run in our CI, so look up
-   advisories for each one, `trivy-action` included). Report to Marwan.
-   Found so far (official sources, 2026-12-30):
-   - knip, Semgrep, gitleaks and OSV-Scanner export SARIF. Microsoft's ESLint formatter depends on
-     ESLint 8, so write our own converter from ESLint's JSON.
-   - `trivy-action`: hijacked in March 2026 (GHSA-69fq-xp46-6x23). Pin a verified SHA.
-   - `codeql-action`: token exposure advisory of 2026-12-14 (GHSA-r4rr-x8p7-qv2x). Check the fixed version.
-   - gitleaks gets security patches only; its action needs no key on personal accounts.
-   - Semgrep's own rules are for internal use and may not be redistributed.
-   - Still open: which Sonar plan (Free or OSS) fits a personal account, and that signup needs no card.
+2. ✅ **Check the tools first** (2026-12-30). Results in `docs/SCANNERS.md`. The sample repo needs an
+   OSI licence as well, because CodeQL's terms require it.
 3. **Create the GitHub repo.** Scan the full history for secrets first. _Marwan says when, and
    approves the public repo and the push._ Then see CI run for the first time.
 4. **Sample repo with planted problems.** Decision for Marwan: a separate public repo (recommended:
