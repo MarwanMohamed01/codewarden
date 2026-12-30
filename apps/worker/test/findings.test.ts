@@ -124,13 +124,13 @@ describe('findings', () => {
     ['invisible text in a rule', [{ ...finding, ruleId: 'x\u202E' }]],
     ['a very long message', [{ ...finding, message: 'x'.repeat(1001) }]],
     ['one bad finding between good ones', [finding, { ...finding, level: 'none' }, finding]],
-    ['too many findings', Array.from({ length: 2001 }, () => ({ ...finding, message: '' }))],
+    ['too many findings', Array.from({ length: 1001 }, () => ({ ...finding, message: '' }))],
   ])('refuses %s and stores nothing', async (_name, body) => {
     expect([400, 413]).toContain((await send(body, await token())).status);
     expect(await rows('scan_runs')).toEqual([]);
   });
 
-  it('refuses a file above 512 KB', async () => {
-    expect((await send('x'.repeat(512 * 1024 + 1), await token())).status).toBe(413);
+  it('refuses a file above 256 KB', async () => {
+    expect((await send('x'.repeat(256 * 1024 + 1), await token())).status).toBe(413);
   });
 });

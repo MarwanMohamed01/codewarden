@@ -1,13 +1,13 @@
-import { findingSchema } from '@codewarden/findings';
+import { type Finding, isFinding } from '@codewarden/findings';
 import type { JWTVerifyGetKey } from 'jose';
-import { z } from 'zod';
 import type { Env } from './env.ts';
 import { HttpError, parseJson, readBody, sha256 } from './http.ts';
 import { identifyUploader } from './oidc.ts';
 import { saveScanRun } from './store.ts';
 
-const MAX_BYTES = 512 * 1024;
-const MAX_FINDINGS = 2000;
+/** A free Worker has 10 ms of CPU time for each request, and larger uploads would need more. */
+const MAX_BYTES = 256 * 1024;
+const MAX_FINDINGS = 1000;
 
 /** Control and invisible characters can hide text from a human but not from an AI model. */
 const hidden = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
@@ -23,13 +23,18 @@ function isPathInRepo(path: string): boolean {
  * The normalizer in the Action already cleans the findings. A pull request can change that Action, so
  * the Worker checks everything again and refuses the whole upload when one finding is wrong.
  */
-const uploadSchema = z
-  .array(
-    findingSchema
-      .refine((f) => !hidden.test(`${f.ruleId}${f.message}${f.file}${f.packageName ?? ''}`))
-      .refine((f) => isPathInRepo(f.file)),
-  )
-  .max(MAX_FINDINGS);
+function areFindings(value: unknown): value is Finding[] {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAX_FINDINGS &&
+    value.every(
+      (f) =>
+        isFinding(f) &&
+        !hidden.test(`${f.ruleId}${f.message}${f.file}${f.packageName ?? ''}`) &&
+        isPathInRepo(f.file),
+    )
+  );
+}
 
 export async function receiveFindings(
   request: Request,
@@ -38,14 +43,14 @@ export async function receiveFindings(
 ): Promise<Response> {
   const run = await identifyUploader(request, env, getKey);
   const body = await readBody(request, MAX_BYTES);
-  const findings = uploadSchema.safeParse(parseJson(body));
-  if (!findings.success) throw new HttpError(400, 'Unexpected findings');
+  const findings = parseJson(body);
+  if (!areFindings(findings)) throw new HttpError(400, 'Unexpected findings');
 
   const result = await saveScanRun(env.DB, {
     ...run,
     bodySha256: await sha256(body),
-    findingCount: findings.data.length,
-    findings: JSON.stringify(findings.data),
+    findingCount: findings.length,
+    findings: JSON.stringify(findings),
   });
   console.log({
     door: 'findings',
@@ -53,11 +58,11 @@ export async function receiveFindings(
     repository: run.repositoryId,
     run: run.runId,
     pr: run.prNumber,
-    count: findings.data.length,
+    count: findings.length,
   });
   if (result === 'conflict') throw new HttpError(409, 'This run already sent other findings');
   return Response.json(
-    { result, count: findings.data.length },
+    { result, count: findings.length },
     { status: result === 'stored' ? 201 : 200 },
   );
 }

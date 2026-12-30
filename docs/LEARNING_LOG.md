@@ -83,3 +83,40 @@ format, and a program that measures each tool.
 - Why CodeQL missed 6 problems for which it ran a rule.
 - Why Semgrep missed the command injection in `files.ts` but found it in every small test.
 - Whether Dependabot updates actions that are pinned by SHA. The first PR will show it.
+
+## M2: GitHub App plumbing
+
+### What we built
+
+A GitHub App that tells our Worker about pull requests, and a scan job that sends its findings to the
+Worker. The Worker checks who is speaking, checks the content, and stores everything exactly once.
+
+### New words, in plain language
+
+- **GitHub App:** a robot account with only the rights we choose, on only the repos we choose.
+- **Webhook:** a message that GitHub sends to our address when something happens.
+- **HMAC signature:** a stamp made from the message and a shared secret. Change one letter and the stamp is
+  wrong.
+- **OIDC token:** a short-lived ID card for a workflow run, signed by GitHub. We need no secret to check it.
+- **Audience:** the name of the service an ID card is made for. We refuse a card made for somebody else.
+- **Replay:** sending a real, old message again.
+- **Idempotent:** doing it twice has the same result as doing it once.
+- **D1:** Cloudflare's small SQL database. **Migration:** a file that creates or changes its tables.
+- **CPU time:** the time our code really computes. Waiting for the database does not count.
+- **Cold start:** the first request in a fresh Worker. It is slower than the next ones.
+
+### What I learned
+
+- **Check the signature before reading the message,** and over the exact bytes that arrived.
+- **Look at what is signed.** GitHub signs the body but not the delivery id, so an attacker could send an old
+  message with a new id. That is why we recognise duplicates by the body.
+- **A real token is not enough.** A real GitHub token of another workflow must be refused too.
+- **Knowing who speaks does not make it true.** The author of a pull request can still send false findings.
+- **Measure on the real system.** All tests were green, but real uploads needed up to 30 ms of CPU time and
+  the free limit is 10. The reason was a library that is slow inside a Worker.
+- **A fast copy of a rule needs a test** that proves it still agrees with the original.
+
+### Still unclear / questions
+
+- What a real pull request from a fork does.
+- How far Cloudflare lets a free Worker go over 10 ms. The documentation does not say.

@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M2 is built on the PC; the live part is next)._
+_Last updated: 2026-12-30 (M2 is live; its last measurement is open)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -42,10 +42,10 @@ asks before deploying.
 7. ✅ OIDC check of the Action (`oidc.ts`).
 8. ✅ Findings receiver (`findings.ts`).
 9. ✅ Job `upload` in the sample's `scan.yml`. Push it only after the deploy, otherwise the job fails.
-10. 🔨 Attack the live Worker: `npm run attack -- <address>` refused 14 of 14, three times. Next: the same with
-    real GitHub tokens, from the branch `test/m2-attacks`.
-11. ⏭️ Measure: a real PR, a redelivered webhook, a rerun of the workflow, CPU time against 10 ms.
-12. ⏭️ Close out: learning log, threat model, this file, quiz.
+10. ✅ Attacks on the live Worker, by a stranger and with real GitHub tokens: all refused.
+11. 🔨 Measured with a real PR: `docs/WEBHOOK_MEASUREMENT.md`. Uploads needed 8 to 47 ms of CPU, more than the
+    free 10 ms. Fixed with `isFinding` and smaller limits. **Still to do: deploy the fix and measure again.**
+12. ✅ Learning log and threat model. ⏭️ Then: close the test PR, delete `test/m2-attacks`, quiz.
 
 **Decisions of M2** (Marwan accepted all on 2026-12-30):
 
@@ -58,6 +58,8 @@ asks before deploying.
 | App `codewarden-marwan`: Pull requests read-only, event `pull_request`, only on the sample | Fewest rights                                                     |
 | The Worker does not get the private key of the App in M2                                   | It does not call GitHub yet                                       |
 | `jose` checks the tokens                                                                   | Well tested; writing our own is risky                             |
+| `isFinding` by hand instead of Zod for uploads                                             | Zod is too slow in a Worker. A test proves that both agree        |
+| Uploads: at most 256 KB and 1,000 findings                                                 | Must fit into 10 ms of CPU. The sample sends 38 KB and 127        |
 | Stay with Wrangler, not the new `cf` CLI                                                   | Wrangler does all we need                                         |
 
 **Known gaps to keep in mind:**
@@ -65,6 +67,9 @@ asks before deploying.
 - A PR can change its own scan, so findings from a PR are only claims by its author, and an empty list
   does not mean "safe".
 - A real PR from a fork was never tried. It needs a second GitHub account.
+- For a PR, `sha` in the token is GitHub's test merge, not the last commit of the branch. M3 must look up the
+  right commit before it posts a review.
+- There is no rate limit yet.
 - The first Dependabot PR must show whether SHA-pinned actions are updated.
 
 ## Facts checked on 2026-12-30
@@ -83,35 +88,39 @@ asks before deploying.
   installed packages have verified registry signatures.
 - **Installed without install scripts** (`npm ci --ignore-scripts`): all checks and
   `wrangler deploy --dry-run` still work. CI installs this way too.
-- **Wrangler 4.177.0 prints a notice about a newer `cf` CLI.** Not adopted; look at it in M2.
+- **Wrangler 4.177.0 prints a notice about a newer `cf` CLI.** Not adopted.
 
-## What exists (M0 and M1)
+## What exists
 
-| File                                   | What it does                                                                                    |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `apps/worker/src/index.ts`             | Hello-world Worker: `/health` answers JSON, everything else is 404                              |
-| `apps/worker/src/index.test.ts`        | 2 tests that call `fetch` directly, in Node                                                     |
-| `apps/worker/wrangler.jsonc`           | Deploy config: name `codewarden`, compatibility date 2026-11-01                                 |
-| `packages/router/`                     | Empty stub for M5                                                                               |
-| `package.json`                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                                     |
-| `tsconfig.base.json`, `tsconfig.json`  | Strict TypeScript                                                                               |
-| `eslint.config.js`                     | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`                              |
-| `.prettierrc`, `knip.json`, `vitest.*` | Formatting, unused-code check, tests                                                            |
-| `.gitignore`, `.dev.vars.example`      | `.dev.vars` and `.env*` are never committed; the template is                                    |
-| `.github/workflows/ci.yml`             | Runs the checks on pushes to `main` and on PRs, read-only token                                 |
-| `.github/dependabot.yml`               | Weekly update PRs for npm packages and GitHub Actions                                           |
-| `.gitattributes`                       | LF line endings on every system                                                                 |
-| `.npmrc`                               | `save-exact=true`: new dependencies are pinned                                                  |
-| `LICENSE`                              | MIT                                                                                             |
-| `docs/THREAT_MODEL.md`                 | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
-| `docs/LEARNING_LOG.md`                 | M0 and M1 entries                                                                               |
-| `docs/SCANNERS.md`                     | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
-| `benchmarks/sample/`                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
-| `packages/findings/`                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
-| `tools/normalize.ts`                   | Command: reads a folder with all reports and writes `findings.json`                             |
-| `tools/measure.ts`, `measurement.ts`   | Commands and logic of the measurement (`npm run measure`)                                       |
-| `tools/fetch-sonar.ts`                 | Command: downloads the issues and duplicated code of a public SonarQube Cloud project, no token |
-| `tools/workflows.test.ts`              | M1 step 9: safety rules for our GitHub workflows                                                |
+| File                                         | What it does                                                                                    |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `apps/worker/src/index.ts`, `app.ts`         | Start of the Worker, its addresses and the daily cleanup                                        |
+| `apps/worker/src/webhook.ts`, `signature.ts` | Receives webhooks and checks their signature                                                    |
+| `apps/worker/src/findings.ts`, `oidc.ts`     | Receives findings and checks the token of the Action                                            |
+| `apps/worker/src/store.ts`, `migrations/`    | Reads and writes D1; the tables                                                                 |
+| `apps/worker/test/`                          | Tests in the real Workers runtime with a local D1                                               |
+| `tools/attack.ts`                            | Command: attacks a Worker as a stranger (`npm run attack -- <address>`)                         |
+| `apps/worker/wrangler.jsonc`                 | Deploy config: name `codewarden`, compatibility date 2026-11-01                                 |
+| `packages/router/`                           | Empty stub for M5                                                                               |
+| `package.json`                               | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                                     |
+| `tsconfig.base.json`, `tsconfig.json`        | Strict TypeScript                                                                               |
+| `eslint.config.js`                           | typescript-eslint `strictTypeChecked` and `eslint-plugin-security`                              |
+| `.prettierrc`, `knip.json`, `vitest.*`       | Formatting, unused-code check, tests                                                            |
+| `.gitignore`, `.dev.vars.example`            | `.dev.vars` and `.env*` are never committed; the template is                                    |
+| `.github/workflows/ci.yml`                   | Runs the checks on pushes to `main` and on PRs, read-only token                                 |
+| `.github/dependabot.yml`                     | Weekly update PRs for npm packages and GitHub Actions                                           |
+| `.gitattributes`                             | LF line endings on every system                                                                 |
+| `.npmrc`                                     | `save-exact=true`: new dependencies are pinned                                                  |
+| `LICENSE`                                    | MIT                                                                                             |
+| `docs/THREAT_MODEL.md`                       | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
+| `docs/LEARNING_LOG.md`                       | M0 and M1 entries                                                                               |
+| `docs/SCANNERS.md`                           | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
+| `benchmarks/sample/`                         | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
+| `packages/findings/`                         | M1 step 7: turns a report of any scanner into one checked list of findings                      |
+| `tools/normalize.ts`                         | Command: reads a folder with all reports and writes `findings.json`                             |
+| `tools/measure.ts`, `measurement.ts`         | Commands and logic of the measurement (`npm run measure`)                                       |
+| `tools/fetch-sonar.ts`                       | Command: downloads the issues and duplicated code of a public SonarQube Cloud project, no token |
+| `tools/workflows.test.ts`                    | M1 step 9: safety rules for our GitHub workflows                                                |
 
 M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file). For M1, see
 `git log`.

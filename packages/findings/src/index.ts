@@ -2,6 +2,7 @@ import { eslintToSarif, npmAuditToSarif, sonarToSarif } from './converters.ts';
 import type { Tool } from './finding.ts';
 import { type ParseResult, parseSarif } from './sarif.ts';
 
+export { isFinding } from './check.ts';
 export { type Finding, findingSchema, type Tool, tools } from './finding.ts';
 
 /** GitHub also refuses SARIF files above 10 MB. */
