@@ -1,7 +1,7 @@
 import type { JWTVerifyGetKey } from 'jose';
 import type { Env } from './env.ts';
 import { receiveFindings } from './findings.ts';
-import { HttpError } from './http.ts';
+import { HttpError } from '@codewarden/http';
 import { deleteOldRows } from './store.ts';
 import { receiveWebhook } from './webhook.ts';
 

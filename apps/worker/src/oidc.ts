@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from 'jose';
 import { z } from 'zod';
 import type { Env } from './env.ts';
-import { HttpError } from './http.ts';
+import { HttpError } from '@codewarden/http';
 
 const ISSUER = 'https://token.actions.githubusercontent.com';
 const WORKFLOW = '.github/workflows/scan.yml';

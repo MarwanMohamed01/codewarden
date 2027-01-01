@@ -1,7 +1,7 @@
 import { type Finding, isFinding } from '@codewarden/findings';
 import type { JWTVerifyGetKey } from 'jose';
 import type { Env } from './env.ts';
-import { HttpError, parseJson, readBody, sha256 } from './http.ts';
+import { HttpError, parseJson, readBody, sha256 } from '@codewarden/http';
 import { identifyUploader } from './oidc.ts';
 import { saveScanRun } from './store.ts';
 

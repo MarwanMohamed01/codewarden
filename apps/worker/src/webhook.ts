@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { Env } from './env.ts';
-import { HttpError, parseJson, readBody, sha256 } from './http.ts';
+import { HttpError, parseJson, readBody, sha256 } from '@codewarden/http';
 import { isSignedByGitHub } from './signature.ts';
 import { savePullRequest } from './store.ts';
 
