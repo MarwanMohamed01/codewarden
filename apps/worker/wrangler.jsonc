@@ -24,6 +24,8 @@
       "migrations_dir": "migrations",
     },
   ],
+  // The private Worker with the AI agents. Its entrance "Door" can only start and wake a review.
+  "services": [{ "binding": "AGENTS", "service": "codewarden-agents", "entrypoint": "Door" }],
   // Every day at 03:17 UTC: delete old rows.
   "triggers": { "crons": ["17 3 * * *"] },
   // Keep our own log lines, but not the automatic ones, which contain request headers.

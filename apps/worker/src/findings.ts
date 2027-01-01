@@ -4,7 +4,7 @@ import type { JWTVerifyGetKey } from 'jose';
 import type { Env } from './env.ts';
 import { HttpError, parseJson, readBody, sha256 } from '@codewarden/http';
 import { identifyUploader } from './oidc.ts';
-import { saveScanRun } from './store.ts';
+import { findHead, saveScanRun } from './store.ts';
 
 /** A free Worker has 10 ms of CPU time for each request, and larger uploads would need more. */
 const MAX_BYTES = 256 * 1024;
@@ -61,9 +61,22 @@ export async function receiveFindings(
     pr: run.prNumber,
     count: findings.length,
   });
+  if (result === 'stored' && run.prNumber !== null) {
+    await wakeReview(env, run.repositoryId, run.prNumber);
+  }
   if (result === 'conflict') throw new HttpError(409, 'This run already sent other findings');
   return Response.json(
     { result, count: findings.length },
     { status: result === 'stored' ? 201 : 200 },
   );
+}
+
+/** The findings are stored already, and the review also looks by itself. So a problem here changes nothing. */
+async function wakeReview(env: Env, repositoryId: number, pullNumber: number): Promise<void> {
+  try {
+    const headSha = await findHead(env.DB, repositoryId, pullNumber);
+    if (headSha) await env.AGENTS.findingsArrived({ repositoryId, pullNumber, headSha });
+  } catch (error) {
+    console.warn({ door: 'findings', problem: String(error).slice(0, 200) });
+  }
 }

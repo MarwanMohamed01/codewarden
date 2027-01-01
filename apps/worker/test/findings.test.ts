@@ -2,7 +2,7 @@ import { env } from 'cloudflare:workers';
 import { generateKeyPair } from 'jose';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.ts';
-import { claims, post, REPO, rows, token } from './helpers.ts';
+import { agents, claims, post, REPO, rows, token } from './helpers.ts';
 
 const finding = {
   tool: 'semgrep',
@@ -136,5 +136,39 @@ describe('findings', () => {
 
   it('refuses a file above 256 KB', async () => {
     expect((await send('x'.repeat(256 * 1024 + 1), await token())).status).toBe(413);
+  });
+});
+
+describe('waking a review', () => {
+  const HEAD = 'b'.repeat(40);
+  async function upload(changes: Record<string, unknown> = {}) {
+    agents.calls = [];
+    return send([finding], await token(changes));
+  }
+  const addPullRequest = () =>
+    env.DB.prepare(`INSERT INTO pull_requests VALUES (?, 7, 'open', 0, 0, 1, ?, ?, 1)`)
+      .bind(REPO, HEAD, 'c'.repeat(40))
+      .run();
+
+  it('happens once, with the newest commit that we know', async () => {
+    await addPullRequest();
+    await upload();
+    const commit = { repositoryId: REPO, pullNumber: 7, headSha: HEAD };
+    expect(agents.calls).toEqual([['findingsArrived', commit]]);
+    await upload();
+    expect(agents.calls).toEqual([]);
+  });
+
+  it('does not happen for an unknown pull request', async () => {
+    expect((await upload()).status).toBe(201);
+    expect(agents.calls).toEqual([]);
+  });
+
+  it('does not lose the findings when the agents are down', async () => {
+    await addPullRequest();
+    agents.isBroken = true;
+    expect((await upload()).status).toBe(201);
+    agents.isBroken = false;
+    expect(await rows('scan_runs')).toHaveLength(1);
   });
 });

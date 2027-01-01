@@ -66,6 +66,7 @@ export async function receiveWebhook(request: Request, env: Env): Promise<Respon
   }
   if (!actions.has(action)) return Response.json({ result: 'ignored' });
 
+  const isFork = pr.head.repo?.id !== repository.id;
   const result = await savePullRequest(env.DB, {
     bodySha256: await sha256(body),
     deliveryId: deliveryId.data,
@@ -73,12 +74,22 @@ export async function receiveWebhook(request: Request, env: Env): Promise<Respon
     number: pr.number,
     state: pr.state,
     isDraft: pr.draft,
-    isFork: pr.head.repo?.id !== repository.id,
+    isFork,
     authorId: pr.user.id,
     headSha: pr.head.sha,
     baseSha: pr.base.sha,
     updatedAt: Date.parse(pr.updated_at),
   });
+  // Also for a duplicate: when the start fails, GitHub can send the message again. A commit starts only once.
+  // Our tools refuse to write on a pull request from a fork, so a review would be a waste.
+  const needsReview = pr.state === 'open' && !pr.draft && !isFork;
+  if (needsReview && result !== 'outdated') {
+    await env.AGENTS.start({
+      repositoryId: repository.id,
+      pullNumber: pr.number,
+      headSha: pr.head.sha,
+    });
+  }
   console.log({ door: 'webhook', result, repository: repository.id, pr: pr.number, action });
   return Response.json({ result }, { status: result === 'stored' ? 202 : 200 });
 }

@@ -58,6 +58,18 @@ export async function savePullRequest(
   return updated?.meta.changes === 0 ? 'outdated' : 'stored';
 }
 
+/** The newest known commit of a pull request. */
+export function findHead(
+  db: D1Database,
+  repositoryId: number,
+  number: number,
+): Promise<string | null> {
+  return db
+    .prepare(`SELECT head_sha FROM pull_requests WHERE repository_id = ? AND number = ?`)
+    .bind(repositoryId, number)
+    .first<string>('head_sha');
+}
+
 export interface ScanRun {
   repositoryId: number;
   runId: number;

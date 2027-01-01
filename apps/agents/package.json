@@ -1,0 +1,13 @@
+{
+  "name": "@codewarden/agents",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@codewarden/findings": "*",
+    "@codewarden/github-tools": "*",
+    "@codewarden/review": "*"
+  }
+}

@@ -11,8 +11,31 @@ const github = await generateKeyPair('RS256', { extractable: true });
 const jwk = { ...(await exportJWK(github.publicKey)), kid: 'test', alg: 'RS256' };
 export const app = createApp(createLocalJWKSet({ keys: [jwk] }));
 
-export function post(path: string, body: BodyInit, headers: HeadersInit, use: Env = env) {
-  return app.fetch(new Request(`https://x.test${path}`, { method: 'POST', body, headers }), use);
+/** Plays the private Worker with the agents, and notes what it is asked for. */
+export const agents = {
+  calls: [] as [string, object][],
+  isBroken: false,
+  note(name: string, commit: object) {
+    this.calls.push([name, commit]);
+    return this.isBroken ? Promise.reject(new Error('down')) : Promise.resolve('');
+  },
+};
+const AGENTS: Env['AGENTS'] = {
+  start: (commit) => agents.note('start', commit),
+  findingsArrived: async (commit) => {
+    await agents.note('findingsArrived', commit);
+  },
+};
+
+export function post(
+  path: string,
+  body: BodyInit,
+  headers: HeadersInit,
+  use: Omit<Env, 'AGENTS'> = env,
+) {
+  const request = new Request(`https://x.test${path}`, { method: 'POST', body, headers });
+  // Not a copy: one test uses settings that break when they are read.
+  return app.fetch(request, Object.create(use, { AGENTS: { value: AGENTS } }) as Env);
 }
 
 export async function rows(table: 'deliveries' | 'pull_requests' | 'scan_runs') {

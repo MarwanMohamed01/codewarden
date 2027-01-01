@@ -1,7 +1,7 @@
 import { env } from 'cloudflare:workers';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { isSignedByGitHub } from '../src/signature.ts';
-import { post, REPO, rows, sign } from './helpers.ts';
+import { agents, post, REPO, rows, sign } from './helpers.ts';
 
 const NEW = 'b'.repeat(40);
 
@@ -158,5 +158,51 @@ describe('webhook', () => {
     expect((await send(big)).status).toBe(413);
     const stream = new Response(big).body ?? '';
     expect((await post('/webhook', stream, {})).status).toBe(413);
+  });
+});
+
+describe('starting a review', () => {
+  beforeEach(() => {
+    agents.calls = [];
+    agents.isBroken = false;
+  });
+  const commit = { repositoryId: REPO, pullNumber: 7, headSha: 'a'.repeat(40) };
+
+  it.each(['opened', 'reopened', 'synchronize', 'ready_for_review'])(
+    'happens after "%s"',
+    async (action) => {
+      await send(event({}, action));
+      expect(agents.calls).toEqual([['start', commit]]);
+    },
+  );
+
+  it.each<[string, string, object]>([
+    ['a closed one', 'closed', { state: 'closed' }],
+    ['a draft', 'opened', { draft: true }],
+    ['a new draft', 'converted_to_draft', { draft: true }],
+    ['one from a fork', 'opened', { head: { sha: 'a'.repeat(40), repo: { id: 5 } } }],
+    ['one from a deleted fork', 'opened', { head: { sha: 'a'.repeat(40), repo: null } }],
+    ['a new label', 'labeled', {}],
+  ])('does not happen for %s', async (_, action, changes) => {
+    await send(event({ ...changes }, action));
+    expect(agents.calls).toEqual([]);
+  });
+
+  it('does not happen for an unsigned or outdated message', async () => {
+    await post('/webhook', event(), { 'x-github-event': 'pull_request' });
+    expect(agents.calls).toEqual([]);
+    await send(
+      event({ head: { sha: NEW, repo: { id: REPO } }, updated_at: '2026-12-30T11:00:00Z' }),
+    );
+    await send(event());
+    expect(agents.calls).toEqual([['start', { ...commit, headSha: NEW }]]);
+  });
+
+  it('can be repeated when it failed', async () => {
+    agents.isBroken = true;
+    expect((await send(event())).status).toBe(500);
+    agents.isBroken = false;
+    expect((await send(event())).status).toBe(200);
+    expect(agents.calls).toHaveLength(2);
   });
 });
