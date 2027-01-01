@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2026-12-30 (M2 is finished)._
+_Last updated: 2027-01-01 (M2 is finished, M3 can start)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -26,8 +26,9 @@ A new chat must be able to continue from this file alone.
 
 ## Start here: M2 is done, M3 is next
 
-**State (2026-12-30):** M2 is finished and live. The next milestone is M3. Before it starts, check that the
-test PR in the sample repo is closed and the branch `test/m2-attacks` is gone (Marwan got the command).
+**State (2026-12-30):** M2 is finished and live. The next milestone is M3. Checked on 2027-01-01: everything is
+pushed, CI is green, the test PR is closed without merging, its branch is deleted, and the Worker stored the
+"closed" webhook.
 
 The stop after every step was lifted only for M2. For M3, ask Marwan how to work.
 
@@ -304,7 +305,7 @@ The full list is `PROJECT.md` section 0.
 - Free only, no card. Check limits in the official docs before depending on them.
 - No secrets in chat. Marwan creates accounts and enters credentials; give exact steps and wait.
 - Each milestone ends with security tests, a measurement, a learning log entry and a short quiz.
-- Stop after every step and wait for Marwan's OK. (For the end of M1 Marwan lifted this; it is back for M2.)
+- Stop after every step and wait for Marwan's OK. (Marwan lifted this for the end of M1 and for M2; it is back for M3.)
 - Small commits. **Never a Claude co-author line in a commit, and no "Generated with Claude Code" in a PR**,
   in any repo.
 - Claude never creates a repo and never pushes: give Marwan the command (PowerShell, one per block), say
