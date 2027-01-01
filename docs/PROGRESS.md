@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 to 6 are done, step 7 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 to 7 are done, step 8 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -54,7 +54,10 @@ on, anything public, and the first real review.
 6. ✅ Review text (2027-01-01), `packages/review/src/report.ts`: only code writes it. Worst first, grouped by file, at most 10
    comments next to code lines (only critical and high), at most 30,000 characters, and a part about what was not
    reviewed. `benchmarks/sample/EXAMPLE_REVIEW.md` shows the review of the sample.
-7. New MCP tool `post_review`, the number of the test merge, new fingerprints.
+7. ✅ New MCP tool `post_review` (2027-01-01): one review for each commit, with a summary and up to 10 line comments. Code
+   always sends `COMMENT`. `list_files` also gives `testMerge`, or null while GitHub computes it or with conflicts. New
+   fingerprints. When GitHub refuses a line (422), nothing is posted and the caller can try again without comments. **Not
+   deployed yet:** until step 9, the live MCP Worker has the old tools, so the client of the repo refuses it.
 8. Orchestrator: the Workflow, waiting, new commits, limits, off switch.
 9. ❗ Live without writing: deploy, a real pull request, read the result privately.
 10. ❗🔑 First real review on a test pull request.
