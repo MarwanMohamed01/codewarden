@@ -75,8 +75,11 @@ export interface Skipped {
   reason: 'generated' | 'no diff' | 'not code' | 'no budget' | 'no answer';
 }
 
-const GENERATED =
-  /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lock|[^/]+\.lock|go\.sum|dist|build|vendor|node_modules)($|\/)|\.(min\.(js|css)|map|snap)$/;
+const GENERATED = [
+  /(^|\/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|[^/]+\.lock|go\.sum)$/,
+  /(^|\/)(dist|build|vendor|node_modules)\//,
+  /\.(min\.js|min\.css|map|snap)$/,
+];
 const DOCS = /\.(md|mdx|txt|rst|adoc)$/i;
 const CODE =
   /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|py|go|rs|java|kt|cs|php|rb|swift|c|cc|cpp|h|vue|svelte)$/i;
@@ -147,7 +150,7 @@ export function planReview(
     return false;
   };
   const readable = files.filter((file) => {
-    if (GENERATED.test(file.path)) return skip(file.path, 'generated');
+    if (GENERATED.some((pattern) => pattern.test(file.path))) return skip(file.path, 'generated');
     // Nothing is left to review in a deleted file.
     if (file.status === 'removed') return false;
     return file.patch ? true : skip(file.path, 'no diff');

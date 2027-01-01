@@ -19,7 +19,7 @@ export function parsePatch(patch: string): Line[] {
   const lines: Line[] = [];
   let next = 0;
   for (const raw of patch.split('\n')) {
-    const start = /^@@ -[\d,]+ \+(\d+)[\d,]* @@/.exec(raw)?.[1];
+    const start = /^@@ -[\d,]+ \+(\d+)/.exec(raw)?.[1];
     const kind = raw[0];
     const text = raw.slice(1);
     if (start !== undefined) next = Number(start);

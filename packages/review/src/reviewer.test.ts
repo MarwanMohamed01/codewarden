@@ -40,6 +40,17 @@ describe('planReview', () => {
     ]);
   });
 
+  it.each(['yarn.lock', 'app/go.sum', 'vendor/a.js', 'x/build/a.ts', 'a.min.js', 'a.js.map'])(
+    'does not read the generated file %s',
+    (path) => {
+      expect(plan([added(path, 'x')]).skipped).toEqual([{ path, reason: 'generated' }]);
+    },
+  );
+
+  it.each(['src/build.ts', 'src/distance/a.ts', 'src/minify.js'])('reads %s', (path) => {
+    expect(paths([added(path, 'x')])).toEqual([[path]]);
+  });
+
   it('cuts a long file without losing a line, and says when a part of it was not read', () => {
     const lines = Array.from({ length: 300 }, (_, i) => `line${String(i + 1)}();${' '.repeat(60)}`);
     const files = [added('a.ts', ...lines)];

@@ -205,7 +205,9 @@ export function judgePackage(group: Group): Judgement | undefined {
 const worst = (a: Severity, b: Severity) =>
   severities.indexOf(a) <= severities.indexOf(b) ? a : b;
 const rulesOf = (findings: Finding[]) =>
-  [...new Set(findings.map((f) => `${f.tool} ${f.ruleId}`))].sort().join('\n');
+  [...new Set(findings.map((f) => `${f.tool} ${f.ruleId}`))]
+    .sort((a, b) => a.localeCompare(b))
+    .join('\n');
 /** From this number of files on, the same rule is one problem of the whole project. */
 const MANY_FILES = 3;
 

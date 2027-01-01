@@ -15,7 +15,7 @@ const isCleanLine = (text: string) => !/[\t\n]/.test(text) && !hasHidden(text);
 
 function isPathInRepo(path: string): boolean {
   return (
-    !/^[a-z][a-z0-9+.-]*:|\\/i.test(path) &&
+    !/(?:^[a-z][a-z0-9+.-]*:)|\\/i.test(path) &&
     path.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
   );
 }

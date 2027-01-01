@@ -88,6 +88,22 @@ describe('parsePatch', () => {
   });
 });
 
+// A free Worker has 10 ms. One slow pattern needed 1,600 ms for the first line, so the limit here is generous.
+it.each([
+  ['@@ -1 +'],
+  ['@@ -'],
+  ['uses: '],
+  ['://a:'],
+  ["from '"],
+  ['-----BEGIN PRIVATE KEY-----'],
+])('reads a very long hostile line after %j quickly', (start) => {
+  const patch = `${start}${'1'.repeat(100_000)}`;
+  const begin = performance.now();
+  parsePatch(hideSecretsInPatch(patch));
+  cleanModelText(patch, 400);
+  expect(performance.now() - begin).toBeLessThan(500);
+});
+
 describe('groupFindings', () => {
   const files = [added('a.ts', ['1', '2', '3', '4', '5', '6', '7', '8'])];
   const ids = (list: Finding[], changed = files) =>
