@@ -1,0 +1,13 @@
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  // Runs only on our own PC (`npm run live`) and is never deployed. The live MCP Worker has no address, so
+  // this is how we reach it: over the two service bindings, with the Cloudflare login of this PC.
+  "name": "codewarden-mcp-live",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "services": [
+    { "binding": "READ", "service": "codewarden-mcp", "entrypoint": "Read", "remote": true },
+    { "binding": "WRITE", "service": "codewarden-mcp", "entrypoint": "Write", "remote": true },
+  ],
+}

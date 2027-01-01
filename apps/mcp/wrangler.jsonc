@@ -1,0 +1,33 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "codewarden-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // No public address. Only a Worker of this account with a service binding can call this one.
+  "workers_dev": false,
+  "preview_urls": false,
+  "minify": true,
+  "vars": {
+    // The only repos the tools may touch. Both the id and the name must fit.
+    "REPOSITORIES": { "1518311130": "MarwanMohamed01/codewarden-sample" },
+    // Not secret. Both are shown in the settings of the GitHub App.
+    "GITHUB_CLIENT_ID": "",
+    "GITHUB_INSTALLATION_ID": "",
+    // Used to recognise our own comments.
+    "GITHUB_BOT_LOGIN": "codewarden-marwan[bot]",
+    // The off switch for everything that writes to GitHub. Only the text "true" turns it on.
+    "WRITES_ENABLED": "false",
+  },
+  // Wrangler refuses to deploy while this secret is missing. It must be in PKCS#8 format.
+  "secrets": { "required": ["GITHUB_PRIVATE_KEY"] },
+  // Apart from the database of the public Worker, so neither can change the notes of the other.
+  "d1_databases": [
+    {
+      "binding": "NOTES",
+      "database_name": "codewarden-mcp",
+      "database_id": "1bc84aeb-ee5f-45e0-aeb5-ff29d7fa493f",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
+}

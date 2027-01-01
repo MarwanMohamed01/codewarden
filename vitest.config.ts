@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from 'node:crypto';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 
@@ -27,6 +28,29 @@ export default defineConfig({
           name: 'worker',
           include: ['apps/worker/**/*.test.ts'],
           setupFiles: ['./apps/worker/test/setup.ts'],
+        },
+      },
+      {
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: './apps/mcp/wrangler.jsonc' },
+            miniflare: {
+              bindings: {
+                GITHUB_CLIENT_ID: 'Iv-test',
+                GITHUB_INSTALLATION_ID: '42',
+                GITHUB_PRIVATE_KEY: generateKeyPairSync('rsa', { modulusLength: 2048 })
+                  .privateKey.export({ type: 'pkcs8', format: 'pem' })
+                  .toString(),
+                WRITES_ENABLED: 'true',
+                TEST_MIGRATIONS: await readD1Migrations('./apps/mcp/migrations'),
+              },
+            },
+          })),
+        ],
+        test: {
+          name: 'mcp',
+          include: ['apps/mcp/**/*.test.ts'],
+          setupFiles: ['./apps/mcp/test/setup.ts'],
         },
       },
     ],

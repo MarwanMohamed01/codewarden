@@ -1,0 +1,12 @@
+{
+  "name": "@codewarden/mcp",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@codewarden/http": "*",
+    "jose": "6.3.1"
+  }
+}

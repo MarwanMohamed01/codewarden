@@ -1,0 +1,6 @@
+{
+  "name": "@codewarden/github-tools",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts"
+}

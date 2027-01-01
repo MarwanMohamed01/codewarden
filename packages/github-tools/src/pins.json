@@ -1,0 +1,10 @@
+{
+  "read": {
+    "get_diff": "d44d2fc6d301dc0b7ae579ba3c1eddb07784df9988701faae25adc4d3c0864dc",
+    "list_files": "812f006b61bbb885363059bc8903098192e6892a84f32149d44273349664cb97"
+  },
+  "write": {
+    "add_label": "c07bade59cb04e6b05b4bbeb313342ebf75a9d260ef4d93a1bc8ccd8925fff55",
+    "post_review_comment": "813d4622f7e7b6add6358eb46d71a7a585ba552cec4137d2775aa06f96760628"
+  }
+}
