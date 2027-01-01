@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { Finding } from '@codewarden/findings';
 import { format, resolveConfig } from 'prettier';
 import { type AnswerKey, type Judgements, measure, toMarkdown } from './measurement.ts';
+import { scoreScanners, toReviewMarkdown } from './review-measurement.ts';
 
 const folder = new URL('../benchmarks/sample/', import.meta.url);
 const read = (file: URL | string): unknown => JSON.parse(readFileSync(file, 'utf8'));
@@ -17,7 +18,13 @@ if (newFindings) {
 const key = read(new URL('answer-key.json', folder)) as AnswerKey;
 const judgements = read(new URL('judgements.json', folder)) as Judgements;
 const findings = read(new URL('findings.json', folder)) as Finding[];
-const output = new URL('MEASUREMENT.md', folder);
-const options = (await resolveConfig(output)) ?? {};
-const markdown = toMarkdown(key, measure(key, judgements, findings));
-writeFileSync(output, await format(markdown, { ...options, parser: 'markdown' }));
+
+async function write(name: string, markdown: string) {
+  const output = new URL(name, folder);
+  const options = (await resolveConfig(output)) ?? {};
+  writeFileSync(output, await format(markdown, { ...options, parser: 'markdown' }));
+}
+
+await write('MEASUREMENT.md', toMarkdown(key, measure(key, judgements, findings)));
+const systems = [{ name: 'scanners alone', score: scoreScanners(key, judgements, findings) }];
+await write('REVIEW_MEASUREMENT.md', toReviewMarkdown(key, systems));

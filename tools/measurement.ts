@@ -42,7 +42,9 @@ interface ToolScore {
   planted: Set<string>;
 }
 
-function isAt(finding: Finding, place: Place): boolean {
+type Spot = Pick<Finding, 'file' | 'startLine' | 'endLine' | 'commit' | 'packageName'>;
+
+function isAt(finding: Spot, place: Place): boolean {
   if (finding.file !== place.file) return false;
   // Without a line, the report is about the whole file.
   if (finding.startLine === undefined) return true;
@@ -51,18 +53,20 @@ function isAt(finding: Finding, place: Place): boolean {
 }
 
 /** The same kind of problem in the same place. The place alone is not enough. */
-function matches(finding: Finding, kind: string | undefined, entry: KeyEntry): boolean {
+export function matches(finding: Spot, kind: string | undefined, entry: KeyEntry): boolean {
   if (kind !== entry.category) return false;
   if (entry.packageName) return finding.packageName === entry.packageName;
   if (entry.commit && finding.commit !== entry.commit) return false;
   return [entry, ...(entry.alsoAt ?? [])].some((place) => isAt(finding, place));
 }
 
-export function measure(
-  key: AnswerKey,
-  { rules, unplanned }: Judgements,
-  findings: Finding[],
-): ToolScore[] {
+/** Which kind of problem a finding is about, or undefined when its rule is not about a planted kind. */
+export function kindOf({ rules }: Judgements, finding: Finding): string | undefined {
+  if (finding.packageName) return 'dependency';
+  return new Map(Object.entries(rules[finding.tool] ?? {})).get(finding.ruleId);
+}
+
+export function measure(key: AnswerKey, judgements: Judgements, findings: Finding[]): ToolScore[] {
   return tools
     .map((tool) => {
       const score: ToolScore = {
@@ -73,11 +77,9 @@ export function measure(
         remarks: 0,
         planted: new Set(),
       };
-      // eslint-disable-next-line security/detect-object-injection -- tool comes from our own list
-      const kinds = new Map(Object.entries(rules[tool] ?? {}));
       for (const finding of findings.filter((f) => f.tool === tool)) {
         score.reports++;
-        const kind = finding.packageName ? 'dependency' : kinds.get(finding.ruleId);
+        const kind = kindOf(judgements, finding);
         const planted = key.planted.filter((entry) => matches(finding, kind, entry));
         if (planted.length > 0) {
           score.real++;
@@ -88,7 +90,7 @@ export function measure(
           score.falseAlarms++;
           continue;
         }
-        const verdict = unplanned.find(
+        const verdict = judgements.unplanned.find(
           (u) =>
             u.tool === tool &&
             u.ruleId === finding.ruleId &&
@@ -107,10 +109,10 @@ export function measure(
     .filter((score) => score.reports > 0);
 }
 
-const percent = (part: number, whole: number) =>
+export const percent = (part: number, whole: number) =>
   whole === 0 ? '-' : `${String(Math.round((100 * part) / whole))}%`;
 
-const table = (header: string[], rows: (string | number)[][]) =>
+export const table = (header: string[], rows: (string | number)[][]) =>
   [header, header.map(() => '---'), ...rows].map((row) => `| ${row.join(' | ')} |`).join('\n');
 
 export function toMarkdown(key: AnswerKey, scores: ToolScore[]): string {
