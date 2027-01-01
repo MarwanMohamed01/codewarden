@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, step 1 is done, step 2 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 and 2 are done, step 3 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -37,7 +37,9 @@ on, anything public, and the first real review.
    deployed: 14 of 14 attacks refused, and a real upload was accepted. The live MCP Worker still has its old list until
    its next deploy (step 7). When the cleaning changes again: first the sample's `scan.yml`, then the public Worker. The
    other way round, one ⚠️ in a message (it contains U+FE0F) makes the Worker refuse a whole upload.
-2. ❗ Early test: one small live model call with both models. CPU time, waiting time, Neurons, correct form.
+2. ✅ Early test (2027-01-01), results in `docs/AGENT_MEASUREMENT.md`. Both models gave a correct form in 15 of 15
+   calls, with 0 to 3 ms of CPU time for each Workflow. Gemma costs 7 to 9 Neurons for a small question, the larger model 22 to 39. Gemma found more mistakes in code, the larger model judged findings better. Steps 4 and 5 compare them on the
+   sample. The temporary Worker `codewarden-agents-test` is deleted.
 3. Measuring command, with the scanners alone as the starting score.
 4. Triager: group duplicates with code, judge with AI, measure.
 5. Reviewer: split the code into parts, find problems, measure.
@@ -224,6 +226,7 @@ scan failed in the job `findings`, so its findings never arrived.
 | `docs/THREAT_MODEL.md`                                 | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
 | `docs/LEARNING_LOG.md`                                 | Entries of M0 to M3                                                                             |
 | `docs/MCP_MEASUREMENT.md`, `WEBHOOK_MEASUREMENT.md`    | Measurements of M3 and M2                                                                       |
+| `docs/AGENT_MEASUREMENT.md`                            | Measurements of M4, and how to ask the two models                                               |
 | `docs/SCANNERS.md`                                     | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
 | `benchmarks/sample/`                                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
 | `packages/findings/`                                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
