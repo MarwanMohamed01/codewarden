@@ -37,3 +37,38 @@ that one model is better. The sample repo decides that in the next steps. One ig
 - `response_format` with `json_schema` works for both, although Cloudflare's list of supported models names neither.
 - Gemma needs `chat_template_kwargs: { enable_thinking: false }`. Lexguard learned that it otherwise spends the whole
   answer on thinking. The larger model got `reasoning_effort: "low"`.
+
+## Step 4: the triager on the sample repo (2027-01-01)
+
+The whole sample counts as one pull request that adds every file. The triager gets the 127 warnings of the 8 scanners
+that upload, and the code around them, with secrets hidden. The exact table is made by `npm run measure` and is in
+`benchmarks/sample/REVIEW_MEASUREMENT.md`.
+
+| System                | Comments | Precision | False alarms | Planted found | Neurons | Calls |
+| --------------------- | -------- | --------- | ------------ | ------------- | ------- | ----- |
+| Scanners alone        | 127      | 73%       | 8            | 23 of 36      | 0       | 0     |
+| Triager, Gemma        | 24       | 88%       | 3            | 21 of 36      | 154     | 3     |
+| Triager, gpt-oss-120b | 22       | 91%       | 2            | 19 of 36      | 575     | 3     |
+
+**Decision: Gemma judges the warnings.** It kept two more planted problems for about a quarter of the Neurons. The
+difference in precision is one comment, which is too little to mean anything.
+
+**What goes wrong:**
+
+- Both call `invoices.ts:38` SQL injection. It is safe, but the check is in `src/lib/sorting.ts`, and a question shows
+  only the files with warnings. The reviewer of step 5 should see related files together.
+- Gemma calls a correct path check unsafe, and the tests without `await` a problem.
+- gpt-oss-120b calls unused code "not important", so it loses three planted problems.
+- The secret in the old Git history (KEY-04) is lost: its file is not part of the change. The review must still name the
+  number of warnings outside the change.
+
+**How honest this is:**
+
+- The person who wrote the instructions (Claude) had read the answer key. So they name no file and no problem of the
+  sample, and a test proves that no text of the key or of our judgements reaches a model.
+- They were changed once after the first look at the results: "answer once for each number", and the meaning of three
+  kinds. Also after that look, code stopped joining the warnings of different rules. The final measurement uses them as
+  they are now.
+- Each model answered once. Another run can differ by a few comments.
+- One comment that names a real and a safe place counts as a false alarm.
+- The sample was made for scanners. Real pull requests have fewer problems, so precision will be lower there.

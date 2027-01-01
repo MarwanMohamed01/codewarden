@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 to 3 are done, step 4 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 to 4 are done, step 5 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -43,7 +43,10 @@ on, anything public, and the first real review.
 3. ✅ Measuring command (2027-01-01): `npm run measure` also writes `benchmarks/sample/REVIEW_MEASUREMENT.md`. The score
    to beat, for the 8 tools that upload: 127 comments, 73% precision, 23 of 36 planted problems. Only 25 different
    problems, because 68 comments repeat another one.
-4. Triager: group duplicates with code, judge with AI, measure.
+4. ✅ Triager (2027-01-01), in `packages/review`: code groups the warnings and hides secrets, a model judges them, code checks
+   the answer and joins what belongs together. On the sample: 127 comments became 24, precision 73% → 88%, 21 planted
+   problems. Gemma does this job (`docs/AGENT_MEASUREMENT.md`). Its instructions are frozen until the final measurement.
+   Nothing is deployed yet.
 5. Reviewer: split the code into parts, find problems, measure.
 6. Review text: ranking, grouping by file, the honest "not reviewed" part.
 7. New MCP tool `post_review`, the number of the test merge, new fingerprints.
@@ -235,6 +238,11 @@ scan failed in the job `findings`, so its findings never arrived.
 | `tools/normalize.ts`                                   | Command: reads a folder with all reports and writes `findings.json`                             |
 | `tools/measure.ts`, `measurement.ts`                   | Commands and logic of the measurement (`npm run measure`)                                       |
 | `tools/review-measurement.ts`                          | Scores a whole review: real, repeated and false comments, compared with the scanners alone      |
+| `packages/review/`                                     | The agents without Cloudflare parts: reading the diff, hiding secrets, grouping, triage         |
+| `tools/review-sample.ts`, `sample-review.ts`           | `npm run review-sample`: the agents review the sample. Only with `-- --live` it asks a model    |
+| `tools/model-store.ts`, `benchmarks/sample/answers/`   | Saved answers of the models, so tests and CI cost nothing. Has a Neuron limit                   |
+| `tools/sample-diff.ts`, `benchmarks/sample/diff.json`  | The sample as one big pull request, without secrets and without hints                           |
+| `benchmarks/sample/review-judgements.json`             | Our judgements of comments that are not in the answer key                                       |
 | `tools/fetch-sonar.ts`                                 | Command: downloads the issues and duplicated code of a public SonarQube Cloud project, no token |
 | `tools/workflows.test.ts`                              | M1 step 9: safety rules for our GitHub workflows                                                |
 
