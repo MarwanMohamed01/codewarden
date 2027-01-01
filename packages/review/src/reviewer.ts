@@ -72,7 +72,7 @@ Answer only with JSON of this schema: ${JSON.stringify(schema)}`;
 
 export interface Skipped {
   path: string;
-  reason: 'generated' | 'no diff' | 'not code' | 'no budget';
+  reason: 'generated' | 'no diff' | 'not code' | 'no budget' | 'no answer';
 }
 
 const GENERATED =

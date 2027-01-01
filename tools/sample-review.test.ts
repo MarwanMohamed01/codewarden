@@ -1,12 +1,20 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { modelNames, type Question } from '@codewarden/review';
+import { modelNames, type Question, writeReview } from '@codewarden/review';
+import { format, resolveConfig } from 'prettier';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeCommentSafe } from '../apps/mcp/src/text.ts';
 import type { AnswerKey, Judgements } from './measurement.ts';
 import { ModelStore } from './model-store.ts';
 import type { Opinions } from './review-measurement.ts';
-import { reviewSample, sample, triageSample } from './sample-review.ts';
+import {
+  reviewSample,
+  sample,
+  toExample,
+  triageSample,
+  writeSampleReview,
+} from './sample-review.ts';
 
 const model = '@cf/google/gemma-4-26b-a4b-it';
 const question: Question = { system: 's', user: 'u', schema: {}, maxTokens: 1_000 };
@@ -81,4 +89,42 @@ it('the models never see the answer key or our judgements', async () => {
   expect(notes.length).toBeGreaterThan(100);
   expect(notes.filter((text) => sent.includes(text))).toEqual([]);
   expect(sent).not.toMatch(/planted|decoy|deliberately/i);
+});
+
+it('EXAMPLE_REVIEW.md is up to date (run "npm run measure")', async () => {
+  const options = (await resolveConfig('benchmarks/sample/EXAMPLE_REVIEW.md')) ?? {};
+  const expected = await format(await toExample(), { ...options, parser: 'markdown' });
+  const saved = readFileSync(new URL('EXAMPLE_REVIEW.md', sample), 'utf8');
+  expect(saved.replaceAll('\r\n', '\n')).toBe(expected);
+});
+
+it('the MCP server accepts the review, also when the model wrote hostile text', async () => {
+  const review = await writeSampleReview();
+  for (const text of [review.body, ...review.comments.map((c) => c.body)]) {
+    expect(makeCommentSafe(text)).toBeDefined();
+  }
+  const evil = '`` ``` ~~~ \\` @everyone ![x](//e.x/a.png) <img src=x> [ok](//e.x) #1';
+  const { body, comments } = writeReview({
+    files: [{ path: 'a`b.ts', status: 'added', patch: '@@ -0,0 +1 @@\n+x' }],
+    problems: [
+      {
+        kind: 'xss',
+        severity: 'high',
+        title: evil,
+        reason: evil,
+        places: [{ file: 'a`b.ts', startLine: 1 }],
+        tools: [],
+      },
+    ],
+    skipped: [{ path: evil, reason: 'not code' }],
+    hasFindings: false,
+    unjudged: 0,
+    outside: 0,
+  });
+  for (const text of [body, comments[0]?.body ?? '']) {
+    const safe = makeCommentSafe(text);
+    expect(safe).toBeDefined();
+    const prose = safe?.replace(/`[^`]*`/g, '');
+    expect(prose).not.toMatch(/@everyone|!\[|<img|\]\(|#1/);
+  }
 });

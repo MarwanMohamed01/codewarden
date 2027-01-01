@@ -14,10 +14,14 @@ import {
   planTriage,
   readReview,
   readTriage,
+  writeReview,
 } from '@codewarden/review';
 import type { AnswerKey, Judgements } from './measurement.ts';
 import { ModelStore } from './model-store.ts';
 import { type Opinions, scoreAgents, scoreScanners } from './review-measurement.ts';
+
+/** Does both jobs. The larger model is too expensive, see docs/AGENT_MEASUREMENT.md. */
+const AGENT_MODEL: Model = '@cf/google/gemma-4-26b-a4b-it';
 
 export const sample = new URL('../benchmarks/sample/', import.meta.url);
 export const answersFolder = fileURLToPath(new URL('answers/', sample));
@@ -71,6 +75,21 @@ export async function reviewSample(store: ModelStore, model: Model) {
   };
 }
 
+/** The review that the pull request would get, from saved answers only. */
+export async function writeSampleReview() {
+  const store = new ModelStore(answersFolder);
+  const triage = await triageSample(store, AGENT_MODEL);
+  const review = await reviewSample(store, AGENT_MODEL);
+  return writeReview({
+    files: readInput().files,
+    problems: addProblems(triage.problems, review.problems),
+    skipped: review.skipped,
+    hasFindings: true,
+    unjudged: triage.missing.length,
+    outside: triage.outside.length,
+  });
+}
+
 /** All systems of REVIEW_MEASUREMENT.md, from saved answers only. */
 export async function scoreSystems() {
   const key = read('answer-key.json') as AnswerKey;
@@ -89,11 +108,9 @@ export async function scoreSystems() {
       };
     }),
   );
-  // The larger model is too expensive for reading code, see docs/AGENT_MEASUREMENT.md.
-  const model = '@cf/google/gemma-4-26b-a4b-it';
   const store = new ModelStore(answersFolder);
-  const { problems } = await triageSample(store, model);
-  const review = await reviewSample(store, model);
+  const { problems } = await triageSample(store, AGENT_MODEL);
+  const review = await reviewSample(store, AGENT_MODEL);
   return [
     { name: 'scanners alone', score: scanners },
     ...triaged,
@@ -103,4 +120,11 @@ export async function scoreSystems() {
       score: scoreAgents(key, opinions, addProblems(problems, review.problems)),
     },
   ];
+}
+
+/** An example for people: the whole review in one file. */
+export async function toExample(): Promise<string> {
+  const { body, comments } = await writeSampleReview();
+  const list = comments.map((c) => `#### ${c.path}, line ${String(c.line)}\n\n${c.body}`);
+  return `<!-- Made by "npm run measure". Do not edit it by hand. -->\n\n${body}\n\n---\n\n## Comments in the code\n\n${list.join('\n\n')}\n`;
 }
