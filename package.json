@@ -21,6 +21,8 @@
     "attack": "node tools/attack.ts",
     "attack-mcp": "node tools/attack-mcp.ts",
     "measure": "node tools/measure.ts",
+    "review-sample": "node tools/review-sample.ts",
+    "sample-diff": "node tools/sample-diff.ts",
     "fetch-sonar": "node tools/fetch-sonar.ts",
     "pin": "node tools/pin.ts",
     "live": "wrangler dev --config apps/mcp/live/wrangler.jsonc --port 8799",

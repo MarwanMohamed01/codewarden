@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "rate-limit",
+    "verdict": "real",
+    "topic": "no rate limit",
+    "why": "True: the app has no rate limit. One problem for the whole app."
+  },
+  {
+    "kind": "reliability",
+    "file": "test/pricing.test.ts",
+    "verdict": "false alarm",
+    "topic": "test runner",
+    "why": "Node's test runner waits for these itself."
+  },
+  {
+    "kind": "injection",
+    "file": "src/routes/files.ts",
+    "startLine": 25,
+    "verdict": "false alarm",
+    "topic": "preview",
+    "why": "This line reads a file. It starts no command."
+  }
+]

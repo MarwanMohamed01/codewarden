@@ -1,12 +1,12 @@
 import type { Finding } from '@codewarden/findings';
+import type { Problem } from '@codewarden/review';
 import { type AnswerKey, type Judgements, kindOf, matches, percent, table } from './measurement.ts';
 
 /** One thing that the author of a pull request has to read: a raw warning, or a comment of the agents. */
-export interface Comment extends Pick<
-  Finding,
-  'file' | 'startLine' | 'endLine' | 'commit' | 'packageName'
-> {
+export interface Comment {
   kind: string | undefined;
+  /** A comment of the agents can name more than one place. */
+  places: Pick<Finding, 'file' | 'startLine' | 'endLine' | 'commit' | 'packageName'>[];
 }
 
 /** What a comment that is not in the answer key is about, judged by hand. */
@@ -43,22 +43,27 @@ export function scoreReview<T extends Comment>(
   const topics = new Set<string>();
   const unjudged: string[] = [];
   for (const comment of comments) {
-    const planted = key.planted.filter((entry) => matches(comment, comment.kind, entry));
-    const isDecoy = key.decoys.some((entry) => matches(comment, comment.kind, entry));
+    const isAbout = (entry: AnswerKey['planted'][number] | AnswerKey['decoys'][number]) =>
+      comment.places.some((place) => matches(place, comment.kind, entry));
+    const planted = key.planted.filter(isAbout);
+    const isDecoy = key.decoys.some(isAbout);
     const opinion = planted.length > 0 || isDecoy ? undefined : judge(comment);
-    if (planted.length > 0 || opinion?.verdict === 'real') {
+    for (const { id } of planted) score.planted.add(id);
+    if (isDecoy) {
+      // Also when it names a real place next to the safe one: the author would change correct code.
+      score.falseAlarms++;
+    } else if (planted.length > 0 || opinion?.verdict === 'real') {
       const about = opinion ? [opinion.topic] : planted.map(({ id }) => id);
       score.real++;
       if (about.every((topic) => topics.has(topic))) score.repeats++;
       for (const topic of about) topics.add(topic);
-      for (const { id } of planted) score.planted.add(id);
-    } else if (isDecoy || opinion?.verdict === 'false alarm') {
+    } else if (opinion?.verdict === 'false alarm') {
       score.falseAlarms++;
     } else if (opinion) {
       score.remarks++;
     } else {
       unjudged.push(
-        `${comment.kind ?? 'unknown kind'} at ${comment.file}:${String(comment.startLine ?? 0)}`,
+        `${comment.kind ?? 'unknown kind'} at ${comment.places.map((p) => `${p.file}:${String(p.startLine ?? 0)}`).join(' ')}`,
       );
     }
   }
@@ -74,13 +79,37 @@ export function scoreScanners(
 ): ReviewScore {
   const comments = findings
     .filter(({ tool }) => tool !== 'sonar')
-    .map((finding) => ({ ...finding, kind: kindOf(judgements, finding) }));
-  return scoreReview(key, comments, ({ tool, ruleId, file }) => {
+    .map((finding) => ({ finding, places: [finding], kind: kindOf(judgements, finding) }));
+  return scoreReview(key, comments, ({ finding: { tool, ruleId, file } }) => {
     const found = judgements.unplanned.find(
       (u) => u.tool === tool && u.ruleId === ruleId && (u.file ?? file) === file,
     );
     return found && { verdict: found.verdict, topic: `${tool} ${ruleId}` };
   });
+}
+
+/** Judgements by hand of what the agents say about things that are not in the answer key. */
+export type Opinions = (Opinion & {
+  kind: string;
+  file?: string;
+  startLine?: number;
+  why: string;
+})[];
+
+export function scoreAgents(key: AnswerKey, opinions: Opinions, problems: Problem[]): ReviewScore {
+  const comments = problems.map(({ kind, places, packageName }) => ({
+    kind,
+    places: places.map((place) => ({ ...place, packageName })),
+  }));
+  return scoreReview(key, comments, ({ kind, places }) =>
+    opinions.find(
+      (o) =>
+        o.kind === kind &&
+        places.every(
+          (p) => p.file === (o.file ?? p.file) && p.startLine === (o.startLine ?? p.startLine),
+        ),
+    ),
+  );
 }
 
 export function toReviewMarkdown(

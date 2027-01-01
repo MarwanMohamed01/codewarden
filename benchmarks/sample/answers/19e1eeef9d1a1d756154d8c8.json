@@ -1,0 +1,169 @@
+{
+  "model": "@cf/openai/gpt-oss-120b",
+  "neurons": 247.8,
+  "milliseconds": 20512,
+  "value": {
+    "judgements": [
+      {
+        "id": 39,
+        "reason": "The rule checks for a minimum release age which is not enforced, but it does not affect security or functionality.",
+        "verdict": "false_alarm",
+        "kind": "dependency",
+        "severity": "low",
+        "title": "Missing minimum release age check"
+      },
+      {
+        "id": 40,
+        "reason": "The Dockerfile uses the unpinned `node:latest` image, allowing the base to change unpredictably.",
+        "verdict": "real",
+        "kind": "container-version",
+        "severity": "medium",
+        "title": "Unpinned base image"
+      },
+      {
+        "id": 41,
+        "reason": "AWS credentials are baked into the image environment, exposing a secret.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "high",
+        "title": "AWS credentials in Dockerfile"
+      },
+      {
+        "id": 42,
+        "reason": "The container runs as root because no non‑root USER is defined.",
+        "verdict": "real",
+        "kind": "container-user",
+        "severity": "high",
+        "title": "Container runs as root"
+      },
+      {
+        "id": 43,
+        "reason": "A private key is stored in the repository, leaking a secret.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "critical",
+        "title": "Private key in source"
+      },
+      {
+        "id": 37,
+        "reason": "Knip reports an unused dependency, which does not affect security or runtime.",
+        "verdict": "not_important",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "Unused dependency"
+      },
+      {
+        "id": 4,
+        "reason": "Template literals are used with non‑string values, a style issue only.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Restrict template expressions"
+      },
+      {
+        "id": 14,
+        "reason": "Object injection warning on env access, but the code validates presence before use.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Object injection warning"
+      },
+      {
+        "id": 15,
+        "reason": "An API key is hard‑coded in source, exposing a secret.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "high",
+        "title": "Hard‑coded API key"
+      },
+      {
+        "id": 13,
+        "reason": "Knip flags the file as unused; this is dead code, not a security issue.",
+        "verdict": "not_important",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "Unused file"
+      },
+      {
+        "id": 16,
+        "reason": "Restrict‑template‑expressions warning on a simple string construction, style only.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Template expression style"
+      },
+      {
+        "id": 44,
+        "reason": "Passwords are hashed with MD5, which is cryptographically weak.",
+        "verdict": "real",
+        "kind": "weak-crypto",
+        "severity": "high",
+        "title": "MD5 password hashing"
+      },
+      {
+        "id": 38,
+        "reason": "Knip reports an unused export; this is dead code, not a security problem.",
+        "verdict": "not_important",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "Unused export"
+      },
+      {
+        "id": 17,
+        "reason": "TLS verification is disabled, allowing man‑in‑the‑middle attacks.",
+        "verdict": "real",
+        "kind": "tls",
+        "severity": "high",
+        "title": "TLS verification disabled"
+      },
+      {
+        "id": 18,
+        "reason": "Confusing void expression warning, a style issue.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Void expression style"
+      },
+      {
+        "id": 19,
+        "reason": "Restrict‑template‑expressions warning in report generation, style only.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Template expression style in report"
+      },
+      {
+        "id": 20,
+        "reason": "Same as 19 for the unpaid report, style only.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Template expression style in report"
+      },
+      {
+        "id": 5,
+        "reason": "Unnecessary type conversion warnings, purely stylistic.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Unnecessary type conversion"
+      },
+      {
+        "id": 10,
+        "reason": "Endpoints lack rate limiting, enabling brute‑force or DoS attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "medium",
+        "title": "Missing rate limiting"
+      },
+      {
+        "id": 21,
+        "reason": "The email regex is unsafe and can cause catastrophic backtracking (ReDoS).",
+        "verdict": "real",
+        "kind": "redos",
+        "severity": "medium",
+        "title": "Unsafe regular expression"
+      }
+    ]
+  }
+}

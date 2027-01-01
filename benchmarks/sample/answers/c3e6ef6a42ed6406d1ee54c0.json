@@ -1,0 +1,161 @@
+{
+  "model": "@cf/openai/gpt-oss-120b",
+  "neurons": 236,
+  "milliseconds": 18072,
+  "value": {
+    "judgements": [
+      {
+        "id": 9,
+        "reason": "All routes allow unlimited requests, enabling potential denial‑of‑service attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "medium",
+        "title": "Missing rate limiting on file routes"
+      },
+      {
+        "id": 22,
+        "reason": "User‑controlled filename is concatenated with the upload directory without validation, allowing path traversal.",
+        "verdict": "real",
+        "kind": "path-traversal",
+        "severity": "high",
+        "title": "Path traversal in download endpoint"
+      },
+      {
+        "id": 23,
+        "reason": "Converting user input to string for a filesystem path is flagged as unsafe but already mitigated by later checks; the warning is not a real issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "Non‑literal filename warning (false positive)"
+      },
+      {
+        "id": 24,
+        "reason": "User input is turned into a string for path resolution; the subsequent startsWith check prevents traversal, so the warning is not a real issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "Non‑literal filename warning (false positive)"
+      },
+      {
+        "id": 25,
+        "reason": "User‑controlled folder name is interpolated into a shell command via exec, enabling command injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "Command injection in archive endpoint"
+      },
+      {
+        "id": 26,
+        "reason": "Exec is used with unsanitised user input, creating a command‑injection vulnerability.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "Command injection via exec"
+      },
+      {
+        "id": 6,
+        "reason": "String conversion of query parameters for sorting is only a style issue.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Base‑to‑string usage in sorting"
+      },
+      {
+        "id": 12,
+        "reason": "All invoice routes lack rate limiting, allowing abuse through high request volume.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "medium",
+        "title": "Missing rate limiting on invoice routes"
+      },
+      {
+        "id": 27,
+        "reason": "SQL query concatenates a user‑provided ORDER BY clause, leading to SQL injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "SQL injection via order clause"
+      },
+      {
+        "id": 28,
+        "reason": "SQL query concatenates a user‑provided ORDER BY clause for archive endpoint, causing SQL injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "SQL injection via archive order clause"
+      },
+      {
+        "id": 29,
+        "reason": "Floating‑promise warning is a style/lint issue, not a security problem.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Unawaited promise warning"
+      },
+      {
+        "id": 7,
+        "reason": "String conversion of query parameters for HTML output is a style issue.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Base‑to‑string usage in page routes"
+      },
+      {
+        "id": 45,
+        "reason": "User‑controlled name is inserted directly into HTML without escaping, causing reflected XSS.",
+        "verdict": "real",
+        "kind": "xss",
+        "severity": "high",
+        "title": "Reflected XSS in welcome page"
+      },
+      {
+        "id": 46,
+        "reason": "HTML output uses escaped value, mitigating XSS; the warning is a false positive.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "Escaped HTML output (no XSS)"
+      },
+      {
+        "id": 47,
+        "reason": "Redirect URL is taken from a query parameter without validation, enabling open redirect attacks.",
+        "verdict": "real",
+        "kind": "open-redirect",
+        "severity": "medium",
+        "title": "Open redirect via next parameter"
+      },
+      {
+        "id": 48,
+        "reason": "Fetching an arbitrary URL supplied by the client can be used for SSRF attacks.",
+        "verdict": "real",
+        "kind": "ssrf",
+        "severity": "high",
+        "title": "Server‑side request forgery in thumbnail route"
+      },
+      {
+        "id": 30,
+        "reason": "Settings routes have no rate limiting, allowing abuse through rapid requests.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "medium",
+        "title": "Missing rate limiting on settings routes"
+      },
+      {
+        "id": 31,
+        "reason": "yaml.load parses untrusted input and can execute arbitrary code or cause prototype pollution.",
+        "verdict": "real",
+        "kind": "deserialization",
+        "severity": "high",
+        "title": "Unsafe YAML deserialization in import endpoint"
+      },
+      {
+        "id": 32,
+        "reason": "Assigning the result of yaml.load to an untyped variable is unsafe, but the primary issue is the unsafe deserialization already captured.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "Unsafe assignment warning (secondary to deserialization issue)"
+      }
+    ]
+  }
+}

@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import type { Finding } from '@codewarden/findings';
 import { format, resolveConfig } from 'prettier';
 import { type AnswerKey, type Judgements, measure, toMarkdown } from './measurement.ts';
-import { scoreScanners, toReviewMarkdown } from './review-measurement.ts';
+import { toReviewMarkdown } from './review-measurement.ts';
+import { scoreSystems } from './sample-review.ts';
 
 const folder = new URL('../benchmarks/sample/', import.meta.url);
 const read = (file: URL | string): unknown => JSON.parse(readFileSync(file, 'utf8'));
@@ -26,5 +27,4 @@ async function write(name: string, markdown: string) {
 }
 
 await write('MEASUREMENT.md', toMarkdown(key, measure(key, judgements, findings)));
-const systems = [{ name: 'scanners alone', score: scoreScanners(key, judgements, findings) }];
-await write('REVIEW_MEASUREMENT.md', toReviewMarkdown(key, systems));
+await write('REVIEW_MEASUREMENT.md', toReviewMarkdown(key, await scoreSystems()));

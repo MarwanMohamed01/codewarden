@@ -1,0 +1,161 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 61.3,
+  "milliseconds": 7683,
+  "value": {
+    "judgements": [
+      {
+        "id": 9,
+        "reason": "The routes lack rate limiting which could allow brute force or DoS attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "low",
+        "title": "missing rate limiting"
+      },
+      {
+        "id": 22,
+        "reason": "Converting a query parameter directly to a string is a type-safety issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-base-to-string"
+      },
+      {
+        "id": 23,
+        "reason": "The file path is constructed using user input without sufficient validation.",
+        "verdict": "real",
+        "kind": "path-traversal",
+        "severity": "medium",
+        "title": "non-literal fs filename"
+      },
+      {
+        "id": 24,
+        "reason": "Converting a query parameter directly to a string is a type-safety issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-base-to-string"
+      },
+      {
+        "id": 25,
+        "reason": "The file path is constructed using user input without sufficient validation.",
+        "verdict": "real",
+        "kind": "path-traversal",
+        "severity": "medium",
+        "title": "non-literal fs filename"
+      },
+      {
+        "id": 26,
+        "reason": "User input is passed directly into a shell command, allowing command injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "critical",
+        "title": "command-line injection"
+      },
+      {
+        "id": 6,
+        "reason": "Converting query parameters to strings is a type-safety issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-base-to-string"
+      },
+      {
+        "id": 12,
+        "reason": "The routes lack rate limiting which could allow brute force or DoS attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "low",
+        "title": "missing rate limiting"
+      },
+      {
+        "id": 27,
+        "reason": "User-controlled sort clauses are being concatenated into a SQL query.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "tainted SQL string"
+      },
+      {
+        "id": 28,
+        "reason": "User-controlled sort clauses are being concatenated into a SQL query.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "sql injection"
+      },
+      {
+        "id": 29,
+        "reason": "The promise from writeAudit is not awaited, which might lead to unhandled rejections.",
+        "verdict": "not_important",
+        "kind": "error-handling",
+        "severity": "low",
+        "title": "no-floating-promises"
+      },
+      {
+        "id": 7,
+        "reason": "Converting query parameters to strings is a type-safety issue.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-base-to-string"
+      },
+      {
+        "id": 45,
+        "reason": "User input is reflected in HTML without escaping, leading to XSS.",
+        "verdict": "real",
+        "kind": "xss",
+        "severity": "high",
+        "title": "reflected XSS"
+      },
+      {
+        "id": 46,
+        "reason": "User input is reflected in HTML, though it is escaped here.",
+        "verdict": "false_alarm",
+        "kind": "xss",
+        "severity": "low",
+        "title": "raw html format"
+      },
+      {
+        "id": 47,
+        "reason": "The redirect destination is controlled by user input.",
+        "verdict": "real",
+        "kind": "open-redirect",
+        "severity": "medium",
+        "title": "unvalidated URL redirection"
+      },
+      {
+        "id": 48,
+        "reason": "The application fetches a URL provided by the user, allowing SSRF.",
+        "verdict": "real",
+        "kind": "ssrf",
+        "severity": "high",
+        "title": "request forgery"
+      },
+      {
+        "id": 30,
+        "reason": "The settings routes lack rate limiting.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "low",
+        "title": "missing rate limiting"
+      },
+      {
+        "id": 31,
+        "reason": "The result of yaml.load is assigned to a variable with an unknown type.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-unsafe-assignment"
+      },
+      {
+        "id": 32,
+        "reason": "The result of yaml.load is assigned to a variable with an unknown type.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "no-unsafe-assignment"
+      }
+    ]
+  }
+}

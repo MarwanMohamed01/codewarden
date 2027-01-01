@@ -1,0 +1,9 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Used only by `npm run review-sample -- --live` on our own PC, and never deployed. It lets the command ask
+  // Workers AI with the Cloudflare login of this PC, so there is no key to store.
+  "name": "codewarden-measure-live",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "ai": { "binding": "AI", "remote": true },
+}

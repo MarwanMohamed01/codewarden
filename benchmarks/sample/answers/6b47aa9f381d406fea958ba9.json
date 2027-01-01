@@ -1,0 +1,169 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 69.7,
+  "milliseconds": 11091,
+  "value": {
+    "judgements": [
+      {
+        "id": 39,
+        "reason": "The scanner is suggesting a check for package age which is a maintenance preference rather than a security vulnerability.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "npm missing minimum release age"
+      },
+      {
+        "id": 40,
+        "reason": "Using 'latest' tag for a base image is risky as it makes builds non-deterministic and potentially breaks them.",
+        "verdict": "real",
+        "kind": "container-version",
+        "severity": "medium",
+        "title": "use of latest docker image tag"
+      },
+      {
+        "id": 41,
+        "reason": "Hardcoding AWS credentials in a Dockerfile exposes them to anyone with access to the image.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "critical",
+        "title": "hardcoded aws access key"
+      },
+      {
+        "id": 42,
+        "reason": "The container runs as the default root user, which increases the impact of a container breakout.",
+        "verdict": "real",
+        "kind": "container-user",
+        "severity": "medium",
+        "title": "container running as root"
+      },
+      {
+        "id": 43,
+        "reason": "The file contains a private cryptographic key which should never be committed to version control.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "critical",
+        "title": "hardcoded private key"
+      },
+      {
+        "id": 37,
+        "reason": "The dependency 'nanoid' is listed in dependencies but is not used anywhere in the code.",
+        "verdict": "real",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "unused dependency"
+      },
+      {
+        "id": 4,
+        "reason": "Template expressions are used with variables that are already strings, making the conversion redundant.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "unnecessary type conversion"
+      },
+      {
+        "id": 10,
+        "reason": "The login and reset endpoints lack rate limiting, making them vulnerable to brute-force attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "high",
+        "title": "missing rate limiting on sensitive endpoints"
+      },
+      {
+        "id": 21,
+        "reason": "The email regex is susceptible to Regular Expression Denial of Service (ReDoS) due to nested repetitions.",
+        "verdict": "real",
+        "kind": "redos",
+        "severity": "medium",
+        "title": "unsafe regex pattern"
+      },
+      {
+        "id": 14,
+        "reason": "Accessing process.env using a dynamic key is flagged by some scanners, but here it is a standard way to read config.",
+        "verdict": "false_alarm",
+        "kind": "other",
+        "severity": "low",
+        "title": "object injection warning on env access"
+      },
+      {
+        "id": 15,
+        "reason": "The mailApiKey is hardcoded in the configuration file.",
+        "verdict": "real",
+        "kind": "secret",
+        "severity": "high",
+        "title": "hardcoded api key"
+      },
+      {
+        "id": 13,
+        "reason": "The file 'legacy-export.ts' is not imported or used anywhere in the project.",
+        "verdict": "real",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "unused file"
+      },
+      {
+        "id": 16,
+        "reason": "The template literal uses a number, which triggers a type-check warning for template expressions.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "restrict template expressions"
+      },
+      {
+        "id": 44,
+        "reason": "MD5 is a cryptographically broken hash function and should not be used for passwords.",
+        "verdict": "real",
+        "kind": "weak-crypto",
+        "severity": "high",
+        "title": "use of insecure md5 hash"
+      },
+      {
+        "id": 38,
+        "reason": "The function 'parseCents' is exported but never used within the codebase.",
+        "verdict": "real",
+        "kind": "dead-code",
+        "severity": "low",
+        "title": "unused export"
+      },
+      {
+        "id": 17,
+        "reason": "Disabling TLS certificate verification makes the connection vulnerable to Man-in-the-Middle attacks.",
+        "verdict": "real",
+        "kind": "tls",
+        "severity": "high",
+        "title": "disabled tls verification"
+      },
+      {
+        "id": 18,
+        "reason": "The callback in https.get does not return a value, which is a type mismatch in some linting rules.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "confusing void expression"
+      },
+      {
+        "id": 19,
+        "reason": "The template literal uses a number (lines.length - 3) which triggers a linting rule.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "restrict template expressions"
+      },
+      {
+        "id": 20,
+        "reason": "The template literal uses a number (lines.length - 3) which triggers a linting rule.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "restrict template expressions"
+      },
+      {
+        "id": 5,
+        "reason": "The type conversions (String(email), String(password), String(pin)) are redundant as the types are already defined as strings.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "unnecessary type conversion"
+      }
+    ]
+  }
+}

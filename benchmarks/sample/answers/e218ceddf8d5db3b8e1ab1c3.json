@@ -1,0 +1,57 @@
+{
+  "model": "@cf/openai/gpt-oss-120b",
+  "neurons": 91.2,
+  "milliseconds": 8877,
+  "value": {
+    "judgements": [
+      {
+        "id": 11,
+        "reason": "The routes perform database queries without any rate‑limiting, allowing unlimited requests.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "medium",
+        "title": "Missing rate limiting"
+      },
+      {
+        "id": 33,
+        "reason": "Converts an unknown query parameter to a string with `String()`, which is unnecessary but harmless.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Unnecessary base‑to‑string conversion"
+      },
+      {
+        "id": 34,
+        "reason": "User‑controlled `name` is interpolated directly into an SQL statement, enabling SQL injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "high",
+        "title": "SQL injection via string interpolation"
+      },
+      {
+        "id": 35,
+        "reason": "Converts an unknown query parameter to a string with `String()`, which is unnecessary but harmless.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Unnecessary base‑to‑string conversion"
+      },
+      {
+        "id": 36,
+        "reason": "Uses a template literal to embed a numeric `config.port` value, which is safe but flagged by the rule.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Restrict template expressions"
+      },
+      {
+        "id": 8,
+        "reason": "The test file contains only synchronous assertions; there are no unhandled promises.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "No floating promises in tests"
+      }
+    ]
+  }
+}

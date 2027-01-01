@@ -1,0 +1,83 @@
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { modelNames, type Question } from '@codewarden/review';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AnswerKey, Judgements } from './measurement.ts';
+import { ModelStore } from './model-store.ts';
+import type { Opinions } from './review-measurement.ts';
+import { sample, triageSample } from './sample-review.ts';
+
+const model = '@cf/google/gemma-4-26b-a4b-it';
+const question: Question = { system: 's', user: 'u', schema: {}, maxTokens: 1_000 };
+const response = {
+  choices: [{ message: { content: '{"a":1}' } }],
+  usage: { prompt_tokens: 1_000, completion_tokens: 100 },
+};
+
+let folder = '';
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), 'codewarden-'));
+});
+afterEach(() => {
+  rmSync(folder, { recursive: true });
+});
+
+describe('ModelStore', () => {
+  it('asks the same question only once', async () => {
+    const ask = vi.fn(() => Promise.resolve(response));
+    for (let i = 0; i < 2; i++) {
+      const store = new ModelStore(folder, { ask, maxNeurons: 100 });
+      expect(await store.answer(model, question)).toEqual({ a: 1 });
+      expect(store.neurons).toBe(11.8);
+    }
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('never calls a model without permission', async () => {
+    await expect(new ModelStore(folder).answer(model, question)).rejects.toThrow('No saved answer');
+  });
+
+  it('stops before the limit, also for calls at the same time', async () => {
+    const ask = vi.fn(() => Promise.resolve(response));
+    const store = new ModelStore(folder, { ask, maxNeurons: 60 });
+    const results = await Promise.allSettled(
+      ['1', '2', '3', '4'].map((user) => store.answer(model, { ...question, user })),
+    );
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(2);
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+
+  it('saves nothing when the call fails', async () => {
+    const ask = () => Promise.reject(new Error('limit'));
+    const store = new ModelStore(folder, { ask, maxNeurons: 100 });
+    await expect(store.answer(model, question)).rejects.toThrow('limit');
+    expect(readdirSync(folder)).toEqual([]);
+  });
+});
+
+it('the models never see the answer key or our judgements', async () => {
+  const requests: string[] = [];
+  const ask = (_: unknown, request: object) => {
+    requests.push(JSON.stringify(request));
+    return Promise.resolve(response);
+  };
+  for (const name of modelNames) {
+    await triageSample(new ModelStore(folder, { ask, maxNeurons: 5_000 }), name);
+  }
+  expect(requests.length).toBeGreaterThan(3);
+  const sent = requests.join('\n');
+  expect(sent).toContain('src/routes/files.ts');
+
+  const read = (name: string): unknown => JSON.parse(readFileSync(new URL(name, sample), 'utf8'));
+  const { planted, decoys } = read('answer-key.json') as AnswerKey;
+  const entries = [...planted, ...decoys] as { id: string; title?: string; why?: string }[];
+  const notes = [
+    ...entries.flatMap(({ id, title, why }) => [id, title, why]),
+    ...(read('judgements.json') as Judgements).unplanned.map((u) => u.why),
+    ...(read('review-judgements.json') as Opinions).map((o) => o.why),
+  ].filter((text) => text !== undefined);
+  expect(notes.length).toBeGreaterThan(100);
+  expect(notes.filter((text) => sent.includes(text))).toEqual([]);
+  expect(sent).not.toMatch(/planted|decoy|deliberately/i);
+});

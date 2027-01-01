@@ -10,6 +10,7 @@ import {
   scoreScanners,
   toReviewMarkdown,
 } from './review-measurement.ts';
+import { scoreSystems } from './sample-review.ts';
 
 const planted = { title: 't', severity: 'high', expectedTools: [] };
 const key: AnswerKey = {
@@ -22,9 +23,7 @@ const key: AnswerKey = {
 };
 const comment = (kind: string, file: string, line: number): Comment => ({
   kind,
-  file,
-  startLine: line,
-  endLine: line,
+  places: [{ file, startLine: line, endLine: line }],
 });
 const score = (comments: Comment[], opinion?: Opinion) => scoreReview(key, comments, () => opinion);
 
@@ -49,6 +48,14 @@ describe('scoreReview', () => {
       real: 0,
       falseAlarms: 1,
     });
+  });
+
+  it('counts a comment that names a real and a safe place as a false alarm', () => {
+    const both = {
+      kind: 'xss',
+      places: [comment('xss', 'a.ts', 5), comment('xss', 'b.ts', 1)].flatMap((c) => c.places),
+    };
+    expect(score([both])).toMatchObject({ real: 0, falseAlarms: 1, planted: new Set(['P1']) });
   });
 
   it('uses the opinion for everything that is not in the key', () => {
@@ -86,8 +93,7 @@ describe('the scanners alone', () => {
 
 it('REVIEW_MEASUREMENT.md is up to date (run "npm run measure")', async () => {
   const options = (await resolveConfig('benchmarks/sample/REVIEW_MEASUREMENT.md')) ?? {};
-  const systems = [{ name: 'scanners alone', score: scoreScanners(realKey, judgements, findings) }];
-  const expected = await format(toReviewMarkdown(realKey, systems), {
+  const expected = await format(toReviewMarkdown(realKey, await scoreSystems()), {
     ...options,
     parser: 'markdown',
   });

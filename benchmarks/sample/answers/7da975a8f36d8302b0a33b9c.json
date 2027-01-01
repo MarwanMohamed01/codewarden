@@ -1,0 +1,57 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 22.9,
+  "milliseconds": 3806,
+  "value": {
+    "judgements": [
+      {
+        "id": 11,
+        "reason": "The routes do not implement any rate limiting to prevent brute force or DoS attacks.",
+        "verdict": "real",
+        "kind": "rate-limit",
+        "severity": "low",
+        "title": "Missing rate limiting on routes"
+      },
+      {
+        "id": 33,
+        "reason": "Converting a query parameter directly to a string using the String constructor is a type-level concern.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Base to string conversion"
+      },
+      {
+        "id": 34,
+        "reason": "The 'name' query parameter is interpolated directly into a SQL string, allowing for SQL injection.",
+        "verdict": "real",
+        "kind": "injection",
+        "severity": "critical",
+        "title": "SQL injection via string interpolation"
+      },
+      {
+        "id": 35,
+        "reason": "Converting a query parameter directly to a string using the String constructor is a type-level concern.",
+        "verdict": "not_important",
+        "kind": "style",
+        "severity": "low",
+        "title": "Base to string conversion"
+      },
+      {
+        "id": 36,
+        "reason": "The template expression uses a configuration value which is expected to be a primitive.",
+        "verdict": "false_alarm",
+        "kind": "style",
+        "severity": "low",
+        "title": "Restrict template expressions"
+      },
+      {
+        "id": 8,
+        "reason": "The tests do not await asynchronous operations, which can lead to race conditions in test execution.",
+        "verdict": "real",
+        "kind": "reliability",
+        "severity": "medium",
+        "title": "Floating promises in tests"
+      }
+    ]
+  }
+}
