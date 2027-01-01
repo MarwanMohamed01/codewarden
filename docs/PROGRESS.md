@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, step 1 is built but not deployed)._
+_Last updated: 2027-01-01 (M4 has started, step 1 is done, step 2 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -32,10 +32,11 @@ on, anything public, and the first real review.
 
 **M4 plan** (🔑 Marwan does something, ❗ ask Marwan first):
 
-1. 🔨 Fix first. ✅ The Worker `codewarden-mcp-test` is deleted. ✅ One shared list of hidden characters
-   (`packages/text`) for the scan, the public Worker and the MCP server. Still to do, in this order:
-   🔑 push this repo, 🔑 push the sample repo (its `scan.yml` names the commit with the new cleaning), ❗ deploy the public
-   Worker. The other way round, one ⚠️ in a message (it contains U+FE0F) would make the Worker refuse a whole upload.
+1. ✅ Fix first (2027-01-01). The Worker `codewarden-mcp-test` is deleted. One shared list of hidden characters
+   (`packages/text`) for the scan, the public Worker and the MCP server. Both repos are pushed and the public Worker is
+   deployed: 14 of 14 attacks refused, and a real upload was accepted. The live MCP Worker still has its old list until
+   its next deploy (step 7). When the cleaning changes again: first the sample's `scan.yml`, then the public Worker. The
+   other way round, one ⚠️ in a message (it contains U+FE0F) makes the Worker refuse a whole upload.
 2. ❗ Early test: one small live model call with both models. CPU time, waiting time, Neurons, correct form.
 3. Measuring command, with the scanners alone as the starting score.
 4. Triager: group duplicates with code, judge with AI, measure.
@@ -83,7 +84,6 @@ scan failed in the job `findings`, so its findings never arrived.
 - A Worker may start at most 32 others for one request, and each tool call is one. Wait about one second between writes.
 - Turn writing on: set `WRITES_ENABLED` to "true" in `apps/mcp/wrangler.jsonc` and deploy. Ask Marwan first.
 - After a change in `definitions.ts`: read it again, then `npm run pin`.
-- The public Worker was not deployed again after its helpers moved to `packages/http`. It behaves the same.
 
 **M3 plan** (🔑 Marwan does something, ❗ ask Marwan first):
 

@@ -114,8 +114,6 @@ OIDC, GitHub signs a short proof of which run is speaking, and there is nothing 
 - A comment can still contain a visible link to a bad website. M7 decides about links.
 - The fingerprints are checked when a connection is made, not before each call. Connections must be short.
 - Files above 128 KB of diff, and more than 300 files, cannot be read. Agents must not call such a PR safe.
-- The public Worker refuses fewer kinds of hidden characters in findings than `text.ts` knows (variation selectors and
-  blank letters are missing). To fix before agents read findings (M4).
 - Turning the off switch needs a deploy.
 
 ## Non-goals
