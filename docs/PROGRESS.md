@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M3 is finished, M4 can start)._
+_Last updated: 2027-01-01 (M4 has started, step 1 is built but not deployed)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -16,7 +16,7 @@ A new chat must be able to continue from this file alone.
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
 | **M2 GitHub App plumbing**         | ✅ Live, attacked and measured; CPU time is a known gap |
 | **M3 GitHub MCP server**           | ✅ Live, attacked and measured; writing is switched off |
-| M4 Agents                          | Not started                                             |
+| **M4 Agents**                      | In progress, see the plan below                         |
 | M5 Routing and caching             | Not started                                             |
 | M6 Test-writer and maintenance     | Not started                                             |
 | M7 Guardrails and red team         | Not started                                             |
@@ -24,24 +24,65 @@ A new chat must be able to continue from this file alone.
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
 
-## Start here: M3 is done, M4 is next
+## Start here: M4, the agents
 
-**State (2027-01-01):** M0, M1 and M2 are finished, live and pushed. Marwan accepted the plan and the decisions
-below. Since 2027-01-01 Claude continues without waiting after each step, and stops only when Marwan must do
-something or before anything public, such as the first real comment or label.
+**State (2027-01-01):** Marwan accepted the plan and all decisions below. Claude continues from step to step, and stops
+only when Marwan must do something, when a decision is Marwan's, and before: deploying something new, switching writing
+on, anything public, and the first real review.
+
+**M4 plan** (🔑 Marwan does something, ❗ ask Marwan first):
+
+1. 🔨 Fix first. ✅ The Worker `codewarden-mcp-test` is deleted. ✅ One shared list of hidden characters
+   (`packages/text`) for the scan, the public Worker and the MCP server. Still to do, in this order:
+   🔑 push this repo, 🔑 push the sample repo (its `scan.yml` names the commit with the new cleaning), ❗ deploy the public
+   Worker. The other way round, one ⚠️ in a message (it contains U+FE0F) would make the Worker refuse a whole upload.
+2. ❗ Early test: one small live model call with both models. CPU time, waiting time, Neurons, correct form.
+3. Measuring command, with the scanners alone as the starting score.
+4. Triager: group duplicates with code, judge with AI, measure.
+5. Reviewer: split the code into parts, find problems, measure.
+6. Review text: ranking, grouping by file, the honest "not reviewed" part.
+7. New MCP tool `post_review`, the number of the test merge, new fingerprints.
+8. Orchestrator: the Workflow, waiting, new commits, limits, off switch.
+9. ❗ Live without writing: deploy, a real pull request, read the result privately.
+10. ❗🔑 First real review on a test pull request.
+11. Attacks: hostile code and findings, floods, empty allowance; remove safety rules to prove that tests fail.
+12. Close: final measurement, threat model, learning log, quiz.
+
+**Decisions of M4** (accepted by Marwan on 2027-01-01):
+
+| Decision                                                                                                       | Why                                                                                                                        |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Workers AI with `gemma-4-26b-a4b-it`, compared once with `gpt-oss-120b`                                        | No new account or key, no training on our data. Gemini's free tier uses the text; Groq allows 100 requests a day           |
+| Workflows, not Durable Objects or Queues                                                                       | Each step has its own 10 ms, failed steps repeat, and it can wait for an event                                             |
+| A new private Worker `codewarden-agents` holds the bindings `Read`, `Write` and the AI                         | The Worker that strangers can reach must not be able to write to GitHub                                                    |
+| New tool `post_review`: one summary and up to 10 line comments, always sent as `COMMENT`                       | One request, one notification, and no way to approve or request changes                                                    |
+| The webhook starts one Workflow for each commit. It waits up to 15 minutes for the findings                    | Without findings it still reviews the code and says that they are missing. This happened for real: the scan of PR 2 failed |
+| The MCP server also returns GitHub's current test merge. Findings with another one count as missing            | Findings name the test merge, webhooks name the last commit of the branch. Nothing links them today                        |
+| A newer commit: the old Workflow stops before its next model call                                              | The MCP server already refuses to write on an old commit                                                                   |
+| The AI that reads has no tools and gives back a checked form. Normal code writes the review                    | No AI with rights ever sees hostile text. The short reasons can still repeat it, so they are limited and links are removed |
+| Lock files and generated files are skipped, the riskiest files go first, in parts                              | The review lists every file that was not reviewed                                                                          |
+| For each commit 12 model calls and 1,000 Neurons; 3,000 Neurons a day; 5 reviews a day for each PR; off switch | The 10,000 Neurons a day are shared with Lexguard. Starts as "off". When they are used up, the review says so              |
+| The review never says "safe" or "approved"                                                                     | The author of a PR can change the scan                                                                                     |
+| Our own eval command with saved answers, not Evalite and not Ollama                                            | Both Evalite versions need parts of Vitest 4. Lexguard measured 1.5 tokens a second with Ollama on this laptop             |
+
+**Honest limits of the M4 measurement:** Claude has read the answer key and also writes the prompts. So the prompts stay
+general (nothing that only fits the sample), they are frozen before the final measurement, and a test must prove that
+the key never reaches the model. The reviewer sees only the diff. Reading other files needs the right "Contents: read"
+and a new tool: measure first, decide later.
+
+## M3, finished
 
 **`codewarden-mcp` is live since 2027-01-01, with writing switched off.** Results: `docs/MCP_MEASUREMENT.md`. The test PR
-(number 2) is closed without merging and its branch is deleted. It keeps one comment and one label of CodeWarden.
+(number 2) is closed without merging and its branch is deleted. It keeps one comment and one label of CodeWarden. Its
+scan failed in the job `findings`, so its findings never arrived.
 
 **How to use it (M4):**
 
-- Give `apps/worker` the service bindings it needs: entrance `Read`, and `Write` only for the part that posts. It has
-  none yet.
+- The new Worker `codewarden-agents` gets the service bindings: entrance `Read`, and `Write` only for the part that posts.
 - Use `connect` and `pins` from `packages/github-tools`. Make a new connection for each piece of work.
 - A Worker may start at most 32 others for one request, and each tool call is one. Wait about one second between writes.
 - Turn writing on: set `WRITES_ENABLED` to "true" in `apps/mcp/wrangler.jsonc` and deploy. Ask Marwan first.
 - After a change in `definitions.ts`: read it again, then `npm run pin`.
-- Before agents read findings: let `apps/worker/src/findings.ts` refuse all hidden characters that `text.ts` knows.
 - The public Worker was not deployed again after its helpers moved to `packages/http`. It behaves the same.
 
 **M3 plan** (🔑 Marwan does something, ❗ ask Marwan first):
@@ -50,7 +91,7 @@ something or before anything public, such as the first real comment or label.
 2. ✅ Early CPU test on the live platform. The first call with the official SDK needed 12 and 15 ms in a fresh
    Worker (then 0 to 2 ms). Signing needed 1 ms, and reading 256 KB of diff 0 to 2 ms in a warm Worker.
    **So we wrote the small part of MCP ourselves**, and the official client tests it. The private test Worker
-   `codewarden-mcp-test` must still be deleted (ask Marwan).
+   `codewarden-mcp-test` was deleted on 2027-01-01.
 3. ✅ Key and permission 🔑: Marwan changes and approves the permission, then creates, converts and stores the key.
    Check the rights of the App there too. They cannot be seen from outside (`gh api` answers 404).
 4. ✅ GitHub tokens: short-lived, one repo, reading and writing apart.
@@ -131,7 +172,7 @@ something or before anything public, such as the first real comment or label.
 ## Facts checked on 2026-12-30
 
 - **Live Worker:** https://codewarden.marwan-dev.workers.dev/health answers `{"status":"ok"}`.
-- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 276 Vitest tests).
+- **Checks:** `npm run check` passes (typecheck, ESLint, Prettier, knip, 307 Vitest tests).
 - **GitHub:** https://github.com/MarwanMohamed01/codewarden, public, branch `main`. The first CI run
   passed on 2026-12-30.
 - **Repo settings seen:** secret scanning and push protection are on; the default workflow token is
@@ -164,6 +205,7 @@ something or before anything public, such as the first real comment or label.
 | `apps/mcp/live/`                                       | Runs on the PC only: reaches the private live Worker (`npm run live`)                           |
 | `packages/github-tools/`                               | The client for the agents, with the pinned fingerprints (`pins.json`)                           |
 | `packages/http/`                                       | Small helpers for both Workers                                                                  |
+| `packages/text/`                                       | The only list of hidden characters. The scan, the public Worker and the MCP server use it       |
 | `tools/attack-mcp.ts`                                  | Command: attacks the live MCP Worker through its private entrances                              |
 | `tools/pin.ts`, `tools/store-key.ts`                   | Commands: accept changed tools (`npm run pin`); store the key of the App                        |
 | `tools/attack.ts`                                      | Command: attacks a Worker as a stranger (`npm run attack -- <address>`)                         |
@@ -198,7 +240,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 | Decision                                                          | Why                                                                                                                                                                            |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | npm, with workspaces                                              | Marwan's choice                                                                                                                                                                |
-| Evalite, not Promptfoo                                            | Our evals are custom code, and Evalite runs on Vitest. **Not installed yet**                                                                                                   |
+| Evalite, not Promptfoo                                            | **Replaced in M4** by our own command. Our evals are custom code, and Evalite runs on Vitest                                                                                   |
 | Scanners in GitHub Actions, agents on Workers                     | A free Worker gets 10 ms of CPU per request                                                                                                                                    |
 | `PROJECT.md` is excluded from Prettier                            | It is Marwan's file                                                                                                                                                            |
 | Separate public sample repo                                       | Planted bugs would fail our own checks; it can grow into the M9 benchmark                                                                                                      |
@@ -215,7 +257,7 @@ M0 commits: `29a5693` (scaffold), `b2159ac` (learning log), `689397f` (this file
 ## Leftovers from M0
 
 1. The quiz was asked but never answered (questions at the end of this file).
-2. Evalite is not a direct dependency yet. `packages/guardrails`, `a2a` and `trace` do not
+2. `packages/guardrails`, `a2a` and `trace` do not
    exist. Create each one when it is first needed, otherwise knip flags it.
 
 ## Free-tier limits
@@ -226,7 +268,7 @@ Read in the official docs on 2026-11-03. **Check again before a milestone depend
 | --------------- | ----------------------------------------------------------------------------------------------------------- |
 | Workers         | 10 ms CPU per request, 100,000 requests/day, 50 external subrequests, 128 MB, 5 cron triggers               |
 | Durable Objects | SQLite-backed only; 100,000 requests, 5M rows read, 100,000 rows written per day; 5 GB                      |
-| Workflows       | 10 ms CPU per step, 1,024 steps, 100 running at once, state kept 3 days                                     |
+| Workflows       | 10 ms CPU per step, 1,024 steps each, 3,000 steps/day, 100 running at once, state kept 3 days (2027-01-01)  |
 | Queues          | 10,000 operations/day, messages kept 24 hours                                                               |
 | D1              | 500 MB per database, 5 GB total, 10 databases, 5M rows read and 100,000 written per day                     |
 | Vectorize       | 5M stored and 30M queried dimensions per month                                                              |
@@ -235,7 +277,7 @@ Read in the official docs on 2026-11-03. **Check again before a milestone depend
 | GitHub Actions  | Standard runners are free on public repos                                                                   |
 | SonarCloud      | We use Free: public projects, `main` and PRs to `main`. The OSS plan adds all branches (checked 2026-12-30) |
 | Gemini          | No billing account needed; per-model limits only show in AI Studio                                          |
-| Groq            | Not confirmed: the page did not separate free limits from Developer-plan limits                             |
+| Groq            | gpt-oss-120b: 10 requests/min, 100/day, 200,000 tokens/day (2027-01-01)                                     |
 
 ## Lessons from Lexguard
 
@@ -252,8 +294,8 @@ not a dependency: never import from it, and copy code only when Marwan asks.
 
 **They affect tooling:**
 
-- Stable Evalite (0.19.0) needs Vitest 4; this repo has Vitest 5.1.2 (D4). Choose between Vitest 4
-  with stable Evalite and Vitest 5 with the Evalite v1 beta before the first eval.
+- Stable Evalite (0.19.0) needs Vitest 4, and its v1 beta uses parts of Vitest 4 too; this repo has Vitest 5.1.2 (D4).
+  So M4 uses its own eval command.
 - typescript-eslint supported TypeScript below 6.1 (D4). Dependabot needs `ignore` rules for blocked
   upgrades (D9).
 - `@cloudflare/vitest-plugin` replaces `vitest-pool-workers`, and `wrangler types` replaces
@@ -348,7 +390,7 @@ Marwan agreed to this plan. All steps are done. Kept here as history.
 - **M3 GitHub MCP server:** `get_diff`, `list_files`, `post_review_comment`, `add_label`, with least
   privilege and pinned tool schemas.
 - **M4 Agents:** orchestrator, security triager and reviewer; one consolidated review per PR. This is
-  the first model use, so Evalite must be in place.
+  the first model use.
 - **M5 Routing and caching:** cheap model first, escalate when needed; exact cache in AI Gateway, our
   own semantic cache; measure cost, quality and hit rate.
 - **M6 Test-writer and maintenance agents:** draft tests, docs drift, dependency PR summaries, stale
@@ -379,6 +421,9 @@ The full list is `PROJECT.md` section 0.
 
 **Tips for this PC:**
 
+- Run at most two heavy checks at the same time (ESLint, Vitest, Wrangler). Five at once took minutes and made a test
+  time out. If everything is slow, look for another program first: on 2027-01-01 the sound service `FMService64` used
+  6 of 8 cores. Then `npx vitest run --maxWorkers=2 --testTimeout=60000` is reliable.
 - Git Bash changes arguments that start with `/` into Windows paths. Set `MSYS_NO_PATHCONV=1` when a
   command needs such an argument.
 - The sample repo is in `../codewarden-sample`. Its planted bugs and fake secrets are there on purpose:
