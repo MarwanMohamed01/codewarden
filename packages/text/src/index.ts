@@ -4,9 +4,7 @@
  * Tab and line break are normal in code, so they do not count. This is the only list: the scan, the public
  * Worker and the MCP server all use it.
  */
-const hidden =
-  // eslint-disable-next-line security/detect-unsafe-regex -- it looks at one character at a time
-  /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{DI}\u2800]/gu;
+const hidden = /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\p{DI}\u2800]/gu;
 
 /** Most text has only ordinary characters. This quick look saves CPU time. */
 const isPlain = (text: string) => !/[^\t\n -~]/.test(text);

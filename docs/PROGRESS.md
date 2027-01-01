@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 and 2 are done, step 3 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 to 3 are done, step 4 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -40,7 +40,9 @@ on, anything public, and the first real review.
 2. ✅ Early test (2027-01-01), results in `docs/AGENT_MEASUREMENT.md`. Both models gave a correct form in 15 of 15
    calls, with 0 to 3 ms of CPU time for each Workflow. Gemma costs 7 to 9 Neurons for a small question, the larger model 22 to 39. Gemma found more mistakes in code, the larger model judged findings better. Steps 4 and 5 compare them on the
    sample. The temporary Worker `codewarden-agents-test` is deleted.
-3. Measuring command, with the scanners alone as the starting score.
+3. ✅ Measuring command (2027-01-01): `npm run measure` also writes `benchmarks/sample/REVIEW_MEASUREMENT.md`. The score
+   to beat, for the 8 tools that upload: 127 comments, 73% precision, 23 of 36 planted problems. Only 25 different
+   problems, because 68 comments repeat another one.
 4. Triager: group duplicates with code, judge with AI, measure.
 5. Reviewer: split the code into parts, find problems, measure.
 6. Review text: ranking, grouping by file, the honest "not reviewed" part.
@@ -232,6 +234,7 @@ scan failed in the job `findings`, so its findings never arrived.
 | `packages/findings/`                                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
 | `tools/normalize.ts`                                   | Command: reads a folder with all reports and writes `findings.json`                             |
 | `tools/measure.ts`, `measurement.ts`                   | Commands and logic of the measurement (`npm run measure`)                                       |
+| `tools/review-measurement.ts`                          | Scores a whole review: real, repeated and false comments, compared with the scanners alone      |
 | `tools/fetch-sonar.ts`                                 | Command: downloads the issues and duplicated code of a public SonarQube Cloud project, no token |
 | `tools/workflows.test.ts`                              | M1 step 9: safety rules for our GitHub workflows                                                |
 
