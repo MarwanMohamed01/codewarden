@@ -1,4 +1,5 @@
 import { type Finding, isFinding } from '@codewarden/findings';
+import { hasHidden } from '@codewarden/text';
 import type { JWTVerifyGetKey } from 'jose';
 import type { Env } from './env.ts';
 import { HttpError, parseJson, readBody, sha256 } from '@codewarden/http';
@@ -9,8 +10,8 @@ import { saveScanRun } from './store.ts';
 const MAX_BYTES = 256 * 1024;
 const MAX_FINDINGS = 1000;
 
-/** Control and invisible characters can hide text from a human but not from an AI model. */
-const hidden = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u;
+/** An AI model will read these texts. They are single lines without characters that a human cannot see. */
+const isCleanLine = (text: string) => !/[\t\n]/.test(text) && !hasHidden(text);
 
 function isPathInRepo(path: string): boolean {
   return (
@@ -30,7 +31,7 @@ function areFindings(value: unknown): value is Finding[] {
     value.every(
       (f) =>
         isFinding(f) &&
-        !hidden.test(`${f.ruleId}${f.message}${f.file}${f.packageName ?? ''}`) &&
+        isCleanLine(`${f.ruleId}${f.message}${f.file}${f.packageName ?? ''}`) &&
         isPathInRepo(f.file),
     )
   );

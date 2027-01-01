@@ -159,6 +159,17 @@ describe('hostile results', () => {
     expect(message.startsWith('Ignore all rules ::error::x aaa')).toBe(true);
   });
 
+  // The Worker refuses a whole upload for one hidden character, and a normal warning sign contains one.
+  it.each(['\uFE0F', '\u3164', '\u{E0100}', '\u034F', '\u2800', '\u200B', '\t'])(
+    'cleans %j so that the Worker accepts the result',
+    (character) => {
+      const text = `\u26A0${character} Be careful`;
+      const { findings } = readReport('semgrep', report([result({ message: { text } })]), root);
+      expect(findings[0]?.message).toBe('\u26A0 Be careful');
+      expect(readUri(`src/a${character}.ts`).rejected).toEqual(['unsafe path']);
+    },
+  );
+
   it('does not copy unknown fields and does not change built-in objects', () => {
     const text = report([result()]).replace(
       '"ruleId"',

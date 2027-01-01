@@ -9,6 +9,7 @@
   "dependencies": {
     "@codewarden/findings": "*",
     "@codewarden/http": "*",
+    "@codewarden/text": "*",
     "jose": "6.3.1",
     "zod": "4.6.7"
   }

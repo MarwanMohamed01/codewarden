@@ -1,7 +1,9 @@
+import { hasHidden, replaceHidden } from '@codewarden/text';
+
 /** Removes control and invisible characters (they can hide text from a reader) and limits the length. */
 export function cleanText(text: string, maxLength: number): string {
   // Cut first, so that a huge text costs little work.
-  const visible = text.slice(0, maxLength * 2).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]+/gu, ' ');
+  const visible = replaceHidden(text.slice(0, maxLength * 2), () => ' ');
   return visible.replace(/\s+/g, ' ').trim().slice(0, maxLength).toWellFormed();
 }
 
@@ -17,7 +19,7 @@ export function repoPath(uri: string, root: string): string | null {
   } catch {
     return null;
   }
-  if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}]/u.test(path)) return null;
+  if (/[\t\n]/.test(path) || hasHidden(path)) return null;
 
   const windows = /^[a-z]:/i.test(root);
   if (windows) path = path.replaceAll('\\', '/').replace(/^\/(?=[a-z]:)/i, '');

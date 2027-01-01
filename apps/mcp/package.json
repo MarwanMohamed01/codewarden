@@ -7,6 +7,7 @@
   },
   "dependencies": {
     "@codewarden/http": "*",
+    "@codewarden/text": "*",
     "jose": "6.3.1"
   }
 }

@@ -1,23 +1,11 @@
-/**
- * Characters that a human cannot see but an AI model reads: control, direction and zero-width characters,
- * "variation selectors" and blank letters. Tab and line break are normal in code.
- */
-const hidden =
-  // eslint-disable-next-line security/detect-unsafe-regex -- it looks at one character at a time
-  /(?![\t\n])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Cs}\u115F\u1160\u3164\uFFA0\u{FE00}-\u{FE0F}\u{E0100}-\u{E01EF}]/gu;
+import { hasHidden, replaceHidden } from '@codewarden/text';
 
 /** Makes hidden characters visible, for example as "[U+200B]". Line numbers stay the same. */
 export function showHidden(text: string): string {
-  // Most code has only ordinary characters. This quick look saves CPU time.
-  if (!/[^\t\n -~]/.test(text)) return text;
-  return text.replace(
-    hidden,
+  return replaceHidden(
+    text,
     (c) => `[U+${(c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}]`,
   );
-}
-
-function hasHidden(text: string): boolean {
-  return text.search(hidden) !== -1;
 }
 
 /** A normal path inside the repo, such as "src/app.ts". */
