@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 to 4 are done, step 5 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 to 5 are done, step 6 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -47,7 +47,10 @@ on, anything public, and the first real review.
    the answer and joins what belongs together. On the sample: 127 comments became 24, precision 73% → 88%, 21 planted
    problems. Gemma does this job (`docs/AGENT_MEASUREMENT.md`). Its instructions are frozen until the final measurement.
    Nothing is deployed yet.
-5. Reviewer: split the code into parts, find problems, measure.
+5. ✅ Reviewer (2027-01-01), `packages/review/src/reviewer.ts`: reads the changed code in small parts, riskiest first, with
+   the files it imports; names everything it did not read. Triager and reviewer together on the sample: 39 comments, 87%
+   precision, **30 of 36** planted problems, 516 Neurons, 12 calls. Gemma does this job too. Instructions are frozen.
+   Extra bug found in the sample, not planted: `/pin` compares the new PIN with itself. It stays, like all others.
 6. Review text: ranking, grouping by file, the honest "not reviewed" part.
 7. New MCP tool `post_review`, the number of the test merge, new fingerprints.
 8. Orchestrator: the Workflow, waiting, new commits, limits, off switch.

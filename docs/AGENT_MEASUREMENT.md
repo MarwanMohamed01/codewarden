@@ -72,3 +72,35 @@ difference in precision is one comment, which is too little to mean anything.
 - Each model answered once. Another run can differ by a few comments.
 - One comment that names a real and a safe place counts as a false alarm.
 - The sample was made for scanners. Real pull requests have fewer problems, so precision will be lower there.
+
+## Step 5: the reviewer on the sample repo (2027-01-01)
+
+The reviewer reads the changed code itself, without the warnings of the scanners. It sees small parts, together with the
+changed files that they import and the changed documents.
+
+| System               | Comments | Repeats | False alarms | Precision | Planted found | Neurons | Calls |
+| -------------------- | -------- | ------- | ------------ | --------- | ------------- | ------- | ----- |
+| Scanners alone       | 127      | 68      | 8            | 73%       | 23 of 36      | 0       | 0     |
+| Reviewer, Gemma      | 25       | 2       | 2            | 92%       | 19 of 36      | 362     | 9     |
+| Triager and reviewer | 39       | 3       | 5            | 87%       | 30 of 36      | 516     | 12    |
+
+**What it shows:** the two agents need each other. Of the 13 problems that no uploaded scanner reports, the reviewer found 8:
+missing access checks, a payment race, a wrong discount, a check that lets blocked users through, and others.
+
+**Two rounds.** In the first round both models read larger parts and named files by number. Each found 15 planted
+problems, Gemma for about 300 Neurons and gpt-oss-120b for about 990. Both put some findings into the wrong file, because
+they counted wrong. So now they write the path, which code can check, and the parts are smaller. Only Gemma was asked
+again: the larger model alone would use the whole limit of a commit (1,000 Neurons).
+
+**Still missed:** SEC-08, SEC-13, SEC-14, KEY-04, QUAL-05, LOGIC-02. Gemma found SEC-08 in the first round and not in the second.
+We did not ask again until the result was nicer.
+
+**What to remember:**
+
+- The same limits as in step 4 count here: the instructions were changed once after a look at the results, each question
+  was asked once, and the sample is not a normal pull request.
+- The comments that are not in the key were judged by Claude, who also wrote the instructions. The reasons are in
+  `benchmarks/sample/review-judgements.json`, so anybody can check them.
+- The sample uses all 12 calls of a commit. In a larger pull request, some files will be "not reviewed".
+- A rule to avoid repeats first hid two serious problems, because a scanner had reported a missing rate limit on the same
+  lines. Now only the same kind of problem counts as a repeat.
