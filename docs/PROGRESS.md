@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 to 5 are done, step 6 is next)._
+_Last updated: 2027-01-01 (M4 has started, steps 1 to 6 are done, step 7 is next)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -51,7 +51,9 @@ on, anything public, and the first real review.
    the files it imports; names everything it did not read. Triager and reviewer together on the sample: 39 comments, 87%
    precision, **30 of 36** planted problems, 516 Neurons, 12 calls. Gemma does this job too. Instructions are frozen.
    Extra bug found in the sample, not planted: `/pin` compares the new PIN with itself. It stays, like all others.
-6. Review text: ranking, grouping by file, the honest "not reviewed" part.
+6. ✅ Review text (2027-01-01), `packages/review/src/report.ts`: only code writes it. Worst first, grouped by file, at most 10
+   comments next to code lines (only critical and high), at most 30,000 characters, and a part about what was not
+   reviewed. `benchmarks/sample/EXAMPLE_REVIEW.md` shows the review of the sample.
 7. New MCP tool `post_review`, the number of the test merge, new fingerprints.
 8. Orchestrator: the Workflow, waiting, new commits, limits, off switch.
 9. ❗ Live without writing: deploy, a real pull request, read the result privately.
