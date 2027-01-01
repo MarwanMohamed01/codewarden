@@ -11,8 +11,8 @@
     // The only repos the tools may touch. Both the id and the name must fit.
     "REPOSITORIES": { "1518311130": "MarwanMohamed01/codewarden-sample" },
     // Not secret. Both are shown in the settings of the GitHub App.
-    "GITHUB_CLIENT_ID": "",
-    "GITHUB_INSTALLATION_ID": "",
+    "GITHUB_CLIENT_ID": "Iv23liCPTiAXcu05nMb1",
+    "GITHUB_INSTALLATION_ID": "199564546",
     // Used to recognise our own comments.
     "GITHUB_BOT_LOGIN": "codewarden-marwan[bot]",
     // The off switch for everything that writes to GitHub. Only the text "true" turns it on.

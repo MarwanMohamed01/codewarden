@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M3: everything is built and tested, waiting for the key)._
+_Last updated: 2027-01-01 (M3: everything is built and tested, live, writing still off)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -15,7 +15,7 @@ A new chat must be able to continue from this file alone.
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
 | **M2 GitHub App plumbing**         | ✅ Live, attacked and measured; CPU time is a known gap |
-| **M3 GitHub MCP server**           | 🔨 In progress: steps 1, 2, 4, 5, 6 and 8 done          |
+| **M3 GitHub MCP server**           | 🔨 In progress: steps 1 to 6 and 8 done                 |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
 | M6 Test-writer and maintenance     | Not started                                             |
@@ -24,15 +24,20 @@ A new chat must be able to continue from this file alone.
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
 
-## Start here: M3, step 3 is next (Marwan)
+## Start here: M3, step 7 is next
 
 **State (2027-01-01):** M0, M1 and M2 are finished, live and pushed. Marwan accepted the plan and the decisions
 below. Since 2027-01-01 Claude continues without waiting after each step, and stops only when Marwan must do
 something or before anything public, such as the first real comment or label.
 
-**Waiting for Marwan (step 3):** change the permission, approve it, store the key with `npm run store-key`, and
-send the client id and the installation id (not secret). They go into `apps/mcp/wrangler.jsonc`. Then deploy
-`codewarden-mcp` (its database exists and has its table) and do step 7 with `npm run live`.
+**Live since 2027-01-01, writing switched off:** `codewarden-mcp`. First live calls: a closed PR, writing and a
+missing PR were all refused correctly, with at most 6 ms of CPU time, also in a fresh Worker.
+
+**Next:** the test branch `test/m3-tools` exists only in the local sample repo (hostile names, hidden characters,
+huge files, 115 files; built with git commands because Windows cannot hold these names, so do not check it out).
+After Marwan's OK and push: open the PR, read it, then deploy once with `--var WRITES_ENABLED:true`, post the first
+comment and label, run `npm run live` and `npm run attack-mcp`, and deploy again without the `--var` (= off). Then
+close the PR and delete the branch.
 
 **M3 plan** (🔑 Marwan does something, ❗ ask Marwan first):
 
@@ -41,7 +46,7 @@ send the client id and the installation id (not secret). They go into `apps/mcp/
    Worker (then 0 to 2 ms). Signing needed 1 ms, and reading 256 KB of diff 0 to 2 ms in a warm Worker.
    **So we wrote the small part of MCP ourselves**, and the official client tests it. The private test Worker
    `codewarden-mcp-test` must still be deleted (ask Marwan).
-3. Key and permission 🔑: Marwan changes and approves the permission, then creates, converts and stores the key.
+3. ✅ Key and permission 🔑: Marwan changes and approves the permission, then creates, converts and stores the key.
    Check the rights of the App there too. They cannot be seen from outside (`gh api` answers 404).
 4. ✅ GitHub tokens: short-lived, one repo, reading and writing apart.
 5. ✅ Reading tools: `list_files` and `get_diff`, with hostile names, binary files and huge diffs.
@@ -156,6 +161,7 @@ own, and does a call through a service binding really get its own 10 ms?
 | `apps/mcp/live/`                                       | Runs on the PC only: reaches the private live Worker (`npm run live`)                           |
 | `packages/github-tools/`                               | The client for the agents, with the pinned fingerprints (`pins.json`)                           |
 | `packages/http/`                                       | Small helpers for both Workers                                                                  |
+| `tools/attack-mcp.ts`                                  | Command: attacks the live MCP Worker through its private entrances                              |
 | `tools/pin.ts`, `tools/store-key.ts`                   | Commands: accept changed tools (`npm run pin`); store the key of the App                        |
 | `tools/attack.ts`                                      | Command: attacks a Worker as a stranger (`npm run attack -- <address>`)                         |
 | `apps/worker/wrangler.jsonc`                           | Deploy config: name `codewarden`, compatibility date 2026-11-01                                 |
