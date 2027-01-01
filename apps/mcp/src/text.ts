@@ -8,6 +8,8 @@ const hidden =
 
 /** Makes hidden characters visible, for example as "[U+200B]". Line numbers stay the same. */
 export function showHidden(text: string): string {
+  // Most code has only ordinary characters. This quick look saves CPU time.
+  if (!/[^\t\n -~]/.test(text)) return text;
   return text.replace(
     hidden,
     (c) => `[U+${(c.codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}]`,

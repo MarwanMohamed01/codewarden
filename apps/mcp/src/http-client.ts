@@ -3,8 +3,8 @@ import { ToolError } from './errors.ts';
 export type Http = (request: Request) => Promise<Response>;
 
 const TIMEOUT_MS = 10_000;
-/** One page of 100 changed files stays below this. More would cost too much CPU time. */
-const MAX_ANSWER_BYTES = 2 * 1024 * 1024;
+/** One page of 100 changed files stays below this. */
+const MAX_ANSWER_LENGTH = 2 * 1024 * 1024;
 
 /**
  * Sends one request to GitHub and returns the JSON of a good answer. Only this package's own code calls
@@ -57,19 +57,17 @@ export async function askGitHub(
   throw new ToolError(`GitHub refused the request (${String(response.status)})`);
 }
 
+/**
+ * Reads the answer in one go, which needs less CPU time than piece by piece. That is safe here: GitHub
+ * itself never sends more than 1 MB of diff for a pull request.
+ */
 async function readText(response: Response): Promise<string> {
-  const decoder = new TextDecoder();
-  let size = 0;
-  let text = '';
-  if (!response.body) return text;
-  for await (const chunk of response.body as ReadableStream<Uint8Array>) {
-    size += chunk.byteLength;
-    if (size > MAX_ANSWER_BYTES) {
-      throw new ToolError('The answer of GitHub is too large', { uncertain: true });
-    }
-    text += decoder.decode(chunk, { stream: true });
+  const announced = Number(response.headers.get('content-length') ?? 0);
+  const text = announced > MAX_ANSWER_LENGTH ? undefined : await response.text();
+  if (text === undefined || text.length > MAX_ANSWER_LENGTH) {
+    throw new ToolError('The answer of GitHub is too large', { uncertain: true });
   }
-  return text + decoder.decode();
+  return text;
 }
 
 /** GitHub uses 403 and 429 for its limits, but 403 also means "no permission". */

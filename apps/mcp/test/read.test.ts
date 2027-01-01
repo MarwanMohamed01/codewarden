@@ -118,13 +118,23 @@ describe('get_diff', () => {
   });
 
   it('leaves out what is too large, but keeps the small files', async () => {
-    github.files = [file('a', 'x'.repeat(200_000)), file('b', 'y'.repeat(100_000)), file('c', '+')];
+    github.files = [
+      file('a', 'x'.repeat(50_000)),
+      file('b', 'y'.repeat(100_000)),
+      file('c', '+'),
+      file('d', 'z'.repeat(140_000)),
+    ];
     const { value } = (await call('get_diff')) as {
       value: { files: { path: string }[]; omitted: unknown[]; complete: boolean };
     };
     expect(value.files.map((f) => f.path)).toEqual(['a', 'c']);
-    expect(value.omitted).toMatchObject([{ path: 'b' }]);
+    expect(value.omitted).toMatchObject([
+      { path: 'b', reason: 'limit reached: ask for this file alone' },
+      { path: 'd', reason: 'diff too large for this tool' },
+    ]);
     expect(value.complete).toBe(false);
+    expect(await call('get_diff', { path: 'b' })).toMatchObject({ value: { complete: true } });
+    expect(await call('get_diff', { path: 'd' })).toMatchObject({ value: { complete: false } });
   });
 
   it('refuses an answer of GitHub that is far too large', async () => {

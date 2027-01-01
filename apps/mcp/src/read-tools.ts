@@ -10,8 +10,12 @@ import type { Context } from './tools.ts';
 import { isSafePath, showHidden } from './text.ts';
 
 const MAX_FILES = 300;
-/** Counted in characters. An AI model could not read more at once anyway. */
-const MAX_DIFF_LENGTH = 256 * 1024;
+/**
+ * Counted in characters. Writing a large answer costs the most CPU time, and a free Worker has 10 ms. A
+ * caller that needs more asks for one file at a time.
+ */
+const MAX_DIFF_LENGTH = 64 * 1024;
+const MAX_FILE_LENGTH = 128 * 1024;
 
 /** Reads pages of files until `enough` says stop, and then checks that no new commit came in between. */
 async function readFiles(
@@ -58,6 +62,7 @@ export async function getDiff(context: Context, args: { path?: string }) {
     throw new ToolError('The pull request does not change this file');
   }
 
+  const limit = path === undefined ? MAX_DIFF_LENGTH : MAX_FILE_LENGTH;
   const files = [];
   const omitted = [];
   let length = 0;
@@ -67,8 +72,14 @@ export async function getDiff(context: Context, args: { path?: string }) {
       continue;
     }
     const patch = showHidden(file.patch);
-    if (length + patch.length > MAX_DIFF_LENGTH) {
-      omitted.push({ ...describe(file), reason: 'limit reached: ask for this file alone' });
+    if (length + patch.length > limit) {
+      omitted.push({
+        ...describe(file),
+        reason:
+          patch.length > MAX_FILE_LENGTH
+            ? 'diff too large for this tool'
+            : 'limit reached: ask for this file alone',
+      });
       continue;
     }
     length += patch.length;
