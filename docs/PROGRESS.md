@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M2 is finished, M3 can start)._
+_Last updated: 2027-01-01 (M3 started, step 1 done)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -15,7 +15,7 @@ A new chat must be able to continue from this file alone.
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
 | **M2 GitHub App plumbing**         | ✅ Live, attacked and measured; CPU time is a known gap |
-| M3 GitHub MCP server               | Not started                                             |
+| **M3 GitHub MCP server**           | 🔨 In progress: step 1 of 11 done                       |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
 | M6 Test-writer and maintenance     | Not started                                             |
@@ -24,13 +24,47 @@ A new chat must be able to continue from this file alone.
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
 
-## Start here: M2 is done, M3 is next
+## Start here: M3, step 2 is next
 
-**State (2026-12-30):** M2 is finished and live. The next milestone is M3. Checked on 2027-01-01: everything is
-pushed, CI is green, the test PR is closed without merging, its branch is deleted, and the Worker stored the
-"closed" webhook.
+**State (2027-01-01):** M0, M1 and M2 are finished, live and pushed. Marwan accepted the plan and the decisions
+below. Stop after every step and wait for Marwan's OK.
 
-The stop after every step was lifted only for M2. For M3, ask Marwan how to work.
+**M3 plan** (🔑 Marwan does something, ❗ ask Marwan first):
+
+1. ✅ Clean up: `ws` fixed, this file corrected, decisions written down.
+2. Early CPU test on the live platform ❗: a tiny private Worker with a throwaway key. Measure signing, the MCP
+   SDK and reading a large diff. It confirms or changes the decisions about the Worker and the library.
+3. Key and permission 🔑: Marwan changes and approves the permission, then creates, converts and stores the key.
+   Check the rights of the App there too. They cannot be seen from outside (`gh api` answers 404).
+4. GitHub tokens: short-lived, one repo, reading and writing apart.
+5. Reading tools: `list_files` and `get_diff`, with hostile names, binary files and huge diffs.
+6. MCP server and pinning: the two entrances, the client and the fingerprints.
+7. Live reading test ❗: read a real PR and measure the CPU time again.
+8. Writing tools, tested against a fake GitHub, with limits, duplicate check and off switch.
+9. First real comment and label ❗🔑, on a test PR in the sample repo.
+10. Attacks on the live system ❗: wrong repo, old commit, repeated calls, changed tools, hostile text.
+11. Close: measurement, threat model, learning log, quiz.
+
+**Decisions of M3** (accepted by Marwan on 2027-01-01):
+
+| Decision                                                                                   | Why                                                                                            |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| Own Worker `codewarden-mcp` without a public address                                       | The Worker that reads strangers' messages never holds the key. Should get its own 10 ms of CPU |
+| Only a service binding may call it, with one entrance to read and one to write             | Strangers have no address to attack and there is no password to leak                           |
+| Official SDK v2 (`@modelcontextprotocol/server`), Streamable HTTP, MCP 2026-07-28          | Standard and stateless. If step 2 shows it is too slow, we write the small part we need        |
+| Key converted from PKCS#1 to PKCS#8 on Marwan's PC, stored as a secret of that Worker      | GitHub gives PKCS#1, WebCrypto reads PKCS#8                                                    |
+| Only change "Pull requests" to read and write                                              | It covers comments and labels. Merging and pushing need "Contents: write", never requested     |
+| No general "call GitHub" function                                                          | The same permission would allow approving, closing and editing a PR, so our code must block it |
+| Our code chooses the repo and the PR, never the model                                      | Text in one PR must not lead to writing on another                                             |
+| The caller names the commit it reviewed. Another head commit or a closed PR: refuse        | Comments must go to the right commit                                                           |
+| One comment for each file, line and commit, noted in D1 before posting, with a hidden mark | A repeated call, or a crash between posting and saving, must not post twice                    |
+| Limits: 10 comments per commit, 30 per PR, 3 fixed labels, 300 files, 256 KB of diff       | Starting values. The answer must say when something is missing (also binary and huge files)    |
+| GitHub says "too fast" (403 or 429): stop and report when to try again                     | 5,000 requests an hour, about 80 new comments or similar a minute                              |
+| Fork PRs: reading only                                                                     | M7 decides the rest                                                                            |
+| Off switch for all writing, starts as "off"                                                | One setting stops everything                                                                   |
+
+**To test, not yet known:** does adding a label twice change nothing, does GitHub create a missing label on its
+own, and does a call through a service binding really get its own 10 ms?
 
 **M2 plan:**
 
@@ -88,7 +122,8 @@ The stop after every step was lifted only for M2. For M3, ask Marwan how to work
   on, but no required SHA pinning (its actions are pinned anyway) and no ruleset.
 - **Machine:** Windows 11, Node 22.23.4, npm 10.9.9, Docker 27.5.1, `gh` logged in as
   `MarwanMohamed01`.
-- **`npm audit`:** 0 findings after M1 step 1 (it was 14: 2 critical, 3 high, 9 moderate). All 193
+- **`npm audit`:** 0 findings on 2027-01-01. Four high ones in `ws` (only test and deploy tools) were fixed with an
+  `overrides` line in `package.json`. Remove it when `miniflare` itself uses `ws` 8.23.4 or newer. All 197
   installed packages have verified registry signatures.
 - **Installed without install scripts** (`npm ci --ignore-scripts`): all checks and
   `wrangler deploy --dry-run` still work. CI installs this way too.
@@ -117,7 +152,7 @@ The stop after every step was lifted only for M2. For M3, ask Marwan how to work
 | `.npmrc`                                     | `save-exact=true`: new dependencies are pinned                                                  |
 | `LICENSE`                                    | MIT                                                                                             |
 | `docs/THREAT_MODEL.md`                       | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
-| `docs/LEARNING_LOG.md`                       | M0 and M1 entries                                                                               |
+| `docs/LEARNING_LOG.md`                       | M0, M1 and M2 entries                                                                           |
 | `docs/SCANNERS.md`                           | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
 | `benchmarks/sample/`                         | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
 | `packages/findings/`                         | M1 step 7: turns a report of any scanner into one checked list of findings                      |
