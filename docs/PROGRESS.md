@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M4 has started, steps 1 to 7 are done, step 8 is next)._
+_Last updated: 2027-01-02 (M4 has started, steps 1 to 8 are done, step 9 is next: ask Marwan first)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -26,7 +26,7 @@ A new chat must be able to continue from this file alone.
 
 ## Start here: M4, the agents
 
-**State (2027-01-01):** Marwan accepted the plan and all decisions below. Claude continues from step to step, and stops
+**State (2027-01-02):** Marwan accepted the plan and all decisions below. Claude continues from step to step, and stops
 only when Marwan must do something, when a decision is Marwan's, and before: deploying something new, switching writing
 on, anything public, and the first real review.
 
@@ -52,14 +52,22 @@ on, anything public, and the first real review.
    precision, **30 of 36** planted problems, 516 Neurons, 12 calls. Gemma does this job too. Instructions are frozen.
    Extra bug found in the sample, not planted: `/pin` compares the new PIN with itself. It stays, like all others.
 6. ✅ Review text (2027-01-01), `packages/review/src/report.ts`: only code writes it. Worst first, grouped by file, at most 10
-   comments next to code lines (only critical and high), at most 30,000 characters, and a part about what was not
+   comments next to code lines (only critical and high), at most 20,000 characters, and a part about what was not
    reviewed. `benchmarks/sample/EXAMPLE_REVIEW.md` shows the review of the sample.
 7. ✅ New MCP tool `post_review` (2027-01-01): one review for each commit, with a summary and up to 10 line comments. Code
    always sends `COMMENT`. `list_files` also gives `testMerge`, or null while GitHub computes it or with conflicts. New
    fingerprints. When GitHub refuses a line (422), nothing is posted and the caller can try again without comments. **Not
    deployed yet:** until step 9, the live MCP Worker has the old tools, so the client of the repo refuses it.
-8. Orchestrator: the Workflow, waiting, new commits, limits, off switch.
-9. ❗ Live without writing: deploy, a real pull request, read the result privately.
+8. ✅ Orchestrator (2027-01-02), `apps/agents`: a private Worker with one Workflow for each commit. It reads the diff,
+   waits for the findings, asks the AI within the limits, writes the review with code and posts it. Each review is also
+   saved in the database `codewarden-agents`, so step 9 can read it while writing is off. The public Worker can only start
+   and wake a review. Drafts, closed pull requests and forks start nothing. 30 safety rules removed one at a time: tests
+   caught 29, and the last rule was useless and is gone. **Not deployed**, and `REVIEWS_ENABLED` is "false".
+9. ❗ Live without writing: deploy, a real pull request, read the result privately. Order: create the D1 database
+   `codewarden-agents`, put its ID into `apps/agents/wrangler.jsonc` and apply the migrations; then deploy
+   `codewarden-mcp`, `codewarden-agents` and last the public Worker, which needs the one before. Check live: the CPU time
+   of each step (a very large pull request took 4 to 15 ms for a step on the laptop, the limit is 10 ms), and the number of
+   subrequests (the docs say 50 for each free Workflow, and do not say if calls to D1 and AI count).
 10. ❗🔑 First real review on a test pull request.
 11. Attacks: hostile code and findings, floods, empty allowance; remove safety rules to prove that tests fail.
 12. Close: final measurement, threat model, learning log, quiz.
@@ -225,6 +233,7 @@ scan failed in the job `findings`, so its findings never arrived.
 | `tools/pin.ts`, `tools/store-key.ts`                   | Commands: accept changed tools (`npm run pin`); store the key of the App                        |
 | `tools/attack.ts`                                      | Command: attacks a Worker as a stranger (`npm run attack -- <address>`)                         |
 | `apps/worker/wrangler.jsonc`                           | Deploy config: name `codewarden`, compatibility date 2026-11-01                                 |
+| `apps/agents/src/`                                     | Private Worker of the agents: `review.ts` (the Workflow), `limits.ts`, `inbox.ts`, `github.ts`  |
 | `packages/router/`                                     | Empty stub for M5                                                                               |
 | `package.json`                                         | npm workspaces (`apps/*`, `packages/*`) and `npm run check`                                     |
 | `tsconfig.base.json`, `tsconfig.json`                  | Strict TypeScript                                                                               |
