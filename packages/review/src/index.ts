@@ -10,6 +10,7 @@ export {
   readResponse,
   toRequest,
 } from './model.ts';
+export { addProblems, planReview, readReview } from './reviewer.ts';
 export {
   judgePackage,
   type Judgement,

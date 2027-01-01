@@ -1,0 +1,63 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 67.6,
+  "milliseconds": 5006,
+  "value": {
+    "problems": [
+      {
+        "file": "src/lib/passwords.ts",
+        "startLine": 3,
+        "endLine": 5,
+        "reason": "MD5 is a cryptographically broken hash function and is not suitable for hashing passwords.",
+        "kind": "weak-crypto",
+        "severity": "critical",
+        "title": "Use of broken MD5 for password hashing"
+      },
+      {
+        "file": "src/lib/passwords.ts",
+        "startLine": 19,
+        "endLine": 21,
+        "reason": "Math.random() is not cryptographically secure and can be predicted, making reset tokens guessable.",
+        "kind": "weak-random",
+        "severity": "high",
+        "title": "Insecure random number generator for reset tokens"
+      },
+      {
+        "file": "src/lib/pricing.ts",
+        "startLine": 10,
+        "endLine": 12,
+        "reason": "The offset calculation is incorrect; for page 1 with size 20, it returns 20 instead of 0, skipping the first page.",
+        "kind": "logic",
+        "severity": "medium",
+        "title": "Incorrect paging offset calculation"
+      },
+      {
+        "file": "src/lib/rates.ts",
+        "startLine": 4,
+        "endLine": 4,
+        "reason": "Disabling TLS certificate verification (rejectUnauthorized: false) makes the connection vulnerable to Man-in-the-Middle attacks.",
+        "kind": "tls",
+        "severity": "high",
+        "title": "Disabled TLS certificate verification"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 76,
+        "endLine": 98,
+        "reason": "The withdrawal process is not atomic; a race condition between reading the balance and updating it can lead to double-spending or negative balances.",
+        "kind": "race-condition",
+        "severity": "high",
+        "title": "Race condition in withdrawal logic"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 54,
+        "endLine": 59,
+        "reason": "The endpoint allows anyone to query any invoice by ID without checking if the user owns the invoice.",
+        "kind": "authorization",
+        "severity": "high",
+        "title": "Broken object level authorization on invoice lookup"
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 28.6,
+  "milliseconds": 632,
+  "value": {
+    "problems": []
+  }
+}

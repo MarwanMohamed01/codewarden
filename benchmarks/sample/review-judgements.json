@@ -19,5 +19,45 @@
     "verdict": "false alarm",
     "topic": "preview",
     "why": "This line reads a file. It starts no command."
+  },
+  {
+    "kind": "authorization",
+    "file": "src/routes/account.ts",
+    "startLine": 31,
+    "verdict": "false alarm",
+    "topic": "reset",
+    "why": "Everybody may ask for a new password. The token is not in the answer, so a stranger gains nothing."
+  },
+  {
+    "kind": "logic",
+    "file": "src/routes/account.ts",
+    "startLine": 40,
+    "verdict": "real",
+    "topic": "pin",
+    "why": "True, and not planted: the new PIN is compared with itself and is never saved."
+  },
+  {
+    "kind": "logic",
+    "file": "src/routes/invoices.ts",
+    "startLine": 79,
+    "verdict": "real",
+    "topic": "LOGIC-04",
+    "why": "True: the same mistake as LOGIC-04, told at the place that uses it."
+  },
+  {
+    "kind": "reliability",
+    "file": ".github/workflows/scan.yml",
+    "startLine": 158,
+    "verdict": "false alarm",
+    "topic": "exit code",
+    "why": "On purpose: the next lines read the log and stop the job when the scan failed."
+  },
+  {
+    "kind": "reliability",
+    "file": "Dockerfile",
+    "startLine": 1,
+    "verdict": "real",
+    "topic": "INFRA-01",
+    "why": "True: the same problem as INFRA-01 under another name."
   }
 ]

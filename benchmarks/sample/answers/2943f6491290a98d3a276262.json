@@ -1,0 +1,18 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 30.8,
+  "milliseconds": 3504,
+  "value": {
+    "problems": [
+      {
+        "file": ".github/workflows/scan.yml",
+        "startLine": 158,
+        "endLine": 158,
+        "reason": "The gitleaks command is executed with `--exit-code 0`, which means it will always report success even if it fails to run or encounters errors, relying on a manual grep check that might be bypassed or fail.",
+        "kind": "reliability",
+        "severity": "medium",
+        "title": "Gitleaks forced exit code 0"
+      }
+    ]
+  }
+}

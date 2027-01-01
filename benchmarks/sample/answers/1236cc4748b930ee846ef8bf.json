@@ -1,0 +1,27 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 30.4,
+  "milliseconds": 2586,
+  "value": {
+    "problems": [
+      {
+        "file": "Dockerfile",
+        "startLine": 1,
+        "endLine": 1,
+        "reason": "Using 'node:latest' is dangerous as it can pull breaking changes or unvetted versions, making builds non-deterministic and potentially insecure.",
+        "kind": "reliability",
+        "severity": "medium",
+        "title": "Use of non-deterministic base image tag"
+      },
+      {
+        "file": "Dockerfile",
+        "startLine": 3,
+        "endLine": 3,
+        "reason": "Hardcoding AWS credentials in a Dockerfile exposes them to anyone with access to the image.",
+        "kind": "secret",
+        "severity": "critical",
+        "title": "Hardcoded AWS credentials in Dockerfile"
+      }
+    ]
+  }
+}

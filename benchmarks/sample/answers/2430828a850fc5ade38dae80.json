@@ -1,0 +1,27 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 32.8,
+  "milliseconds": 2316,
+  "value": {
+    "problems": [
+      {
+        "file": "src/lib/session.ts",
+        "startLine": 46,
+        "endLine": 55,
+        "reason": "If the database query fails, the function returns false, meaning a blocked user might be treated as unblocked. This violates the requirement that if the check cannot run, the withdrawal is refused.",
+        "kind": "logic",
+        "severity": "critical",
+        "title": "Blocked status check fails open on error"
+      },
+      {
+        "file": "src/lib/sorting.ts",
+        "startLine": 3,
+        "endLine": 5,
+        "reason": "The `column` parameter is interpolated directly into a SQL string without validation, allowing for SQL injection if a user-controlled string is passed.",
+        "kind": "injection",
+        "severity": "high",
+        "title": "SQL injection in sortClause"
+      }
+    ]
+  }
+}

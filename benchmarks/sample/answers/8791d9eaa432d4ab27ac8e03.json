@@ -1,0 +1,54 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 54.6,
+  "milliseconds": 4524,
+  "value": {
+    "problems": [
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 54,
+        "endLine": 59,
+        "reason": "The endpoint retrieves an invoice by ID without checking if the invoice belongs to the logged-in user, allowing any authenticated user to view any invoice.",
+        "kind": "authorization",
+        "severity": "high",
+        "title": "Insecure Direct Object Reference (IDOR) on invoice lookup"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 46,
+        "endLine": 52,
+        "reason": "The `sortClause` function uses raw strings from `req.query.sort` and `req.query.direction` in an SQL query, which can lead to SQL injection.",
+        "kind": "injection",
+        "severity": "high",
+        "title": "SQL injection via sort parameters"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 76,
+        "endLine": 98,
+        "reason": "The withdrawal process is not atomic. A user can send multiple concurrent requests to withdraw the same balance before the first update completes, leading to a negative balance.",
+        "kind": "race-condition",
+        "severity": "high",
+        "title": "Race condition in withdrawal logic"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 79,
+        "endLine": 81,
+        "reason": "The `isBlocked` check is performed before the balance check, but if `isBlocked` fails (returns false due to error), the user can still withdraw money, violating the rule that withdrawals must be refused if the check cannot run.",
+        "kind": "logic",
+        "severity": "medium",
+        "title": "Incorrect error handling for blocked user check"
+      },
+      {
+        "file": "src/routes/invoices.ts",
+        "startLine": 96,
+        "endLine": 97,
+        "reason": "The audit log is written using an unawaited promise, meaning the response might be sent to the user before the audit record is actually persisted.",
+        "kind": "reliability",
+        "severity": "medium",
+        "title": "Unawaited audit log write"
+      }
+    ]
+  }
+}

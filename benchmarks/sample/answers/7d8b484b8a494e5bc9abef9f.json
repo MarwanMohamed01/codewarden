@@ -1,0 +1,72 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 48.9,
+  "milliseconds": 4266,
+  "value": {
+    "problems": [
+      {
+        "file": "src/routes/pages.ts",
+        "startLine": 28,
+        "endLine": 29,
+        "reason": "The `url` parameter is taken directly from the user and passed to `fetch`, allowing an attacker to make the server perform requests to internal services or arbitrary external sites.",
+        "kind": "ssrf",
+        "severity": "critical",
+        "title": "Server-Side Request Forgery via thumbnail endpoint"
+      },
+      {
+        "file": "src/routes/users.ts",
+        "startLine": 9,
+        "endLine": 9,
+        "reason": "The `name` query parameter is concatenated directly into a SQL query string, allowing an attacker to execute arbitrary SQL commands.",
+        "kind": "injection",
+        "severity": "critical",
+        "title": "SQL Injection in user search"
+      },
+      {
+        "file": "src/routes/pages.ts",
+        "startLine": 12,
+        "endLine": 12,
+        "reason": "The `name` query parameter is rendered directly into the HTML response without escaping, allowing for Cross-Site Scripting attacks.",
+        "kind": "xss",
+        "severity": "high",
+        "title": "Reflected XSS in welcome page"
+      },
+      {
+        "file": "src/routes/pages.ts",
+        "startLine": 20,
+        "endLine": 20,
+        "reason": "The `next` parameter is used in a redirect without validation, allowing attackers to redirect users to malicious websites.",
+        "kind": "open-redirect",
+        "severity": "medium",
+        "title": "Open redirect via continue endpoint"
+      },
+      {
+        "file": "src/routes/users.ts",
+        "startLine": 24,
+        "endLine": 26,
+        "reason": "The endpoint allows any logged-in user to delete any user by ID, violating the rule that only admins may delete users.",
+        "kind": "authorization",
+        "severity": "high",
+        "title": "Unauthorized user deletion"
+      },
+      {
+        "file": "src/routes/settings.ts",
+        "startLine": 21,
+        "endLine": 24,
+        "reason": "The `key` parameter is used in `lodash.set` without validation, allowing an attacker to overwrite sensitive properties on the `settings` object via prototype pollution.",
+        "kind": "prototype-pollution",
+        "severity": "high",
+        "title": "Prototype pollution via settings patch"
+      },
+      {
+        "file": "src/routes/webhooks.ts",
+        "startLine": 13,
+        "endLine": 13,
+        "reason": "The signature comparison uses a standard inequality operator instead of a constant-time comparison, making the endpoint vulnerable to timing attacks.",
+        "kind": "timing",
+        "severity": "medium",
+        "title": "Timing attack on payment webhook signature"
+      }
+    ]
+  }
+}

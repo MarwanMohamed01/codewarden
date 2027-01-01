@@ -1,0 +1,45 @@
+{
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "neurons": 40.8,
+  "milliseconds": 3962,
+  "value": {
+    "problems": [
+      {
+        "file": "src/routes/files.ts",
+        "startLine": 30,
+        "endLine": 35,
+        "reason": "The 'folder' parameter is passed directly into a shell command, allowing an attacker to execute arbitrary commands via shell metacharacters.",
+        "kind": "injection",
+        "severity": "critical",
+        "title": "Command injection in /archive"
+      },
+      {
+        "file": "src/routes/files.ts",
+        "startLine": 13,
+        "endLine": 16,
+        "reason": "The 'name' parameter is used to construct a file path without validation, allowing an attacker to read any file on the system using path traversal (e.g., '../../etc/passwd').",
+        "kind": "path-traversal",
+        "severity": "critical",
+        "title": "Path traversal in /download"
+      },
+      {
+        "file": "src/routes/account.ts",
+        "startLine": 31,
+        "endLine": 38,
+        "reason": "The reset token is updated for any email provided without verifying if the email exists, and it doesn't check if the user is authorized. More importantly, it allows an attacker to set a reset token for any user by providing their email.",
+        "kind": "authorization",
+        "severity": "high",
+        "title": "Unauthenticated password reset token generation"
+      },
+      {
+        "file": "src/routes/account.ts",
+        "startLine": 40,
+        "endLine": 48,
+        "reason": "The code hashes the provided PIN and then immediately checks if that new hash matches itself. It does not actually verify the PIN against a stored value in the database.",
+        "kind": "logic",
+        "severity": "high",
+        "title": "PIN verification logic is broken"
+      }
+    ]
+  }
+}

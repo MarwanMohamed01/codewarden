@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Finding } from '@codewarden/findings';
 import {
+  addProblems,
   type ChangedFile,
   groupFindings,
   judgePackage,
@@ -9,7 +10,9 @@ import {
   type Judgement,
   type Model,
   modelNames,
+  planReview,
   planTriage,
+  readReview,
   readTriage,
 } from '@codewarden/review';
 import type { AnswerKey, Judgements } from './measurement.ts';
@@ -50,6 +53,24 @@ export async function triageSample(store: ModelStore, model: Model) {
   };
 }
 
+/** All calls of one commit together may be 12, and the triager needs some of them. */
+const MAX_PARTS = 9;
+
+export async function reviewSample(store: ModelStore, model: Model) {
+  const { parts, skipped } = planReview(readInput().files, MAX_PARTS);
+  const answers = await Promise.all(
+    parts.map(async (part) => readReview(part, await store.answer(model, part.question))),
+  );
+  return {
+    problems: addProblems(
+      [],
+      answers.flatMap((a) => a ?? []),
+    ),
+    skipped,
+    failed: answers.filter((a) => a === undefined).length,
+  };
+}
+
 /** All systems of REVIEW_MEASUREMENT.md, from saved answers only. */
 export async function scoreSystems() {
   const key = read('answer-key.json') as AnswerKey;
@@ -68,5 +89,18 @@ export async function scoreSystems() {
       };
     }),
   );
-  return [{ name: 'scanners alone', score: scanners }, ...triaged];
+  // The larger model is too expensive for reading code, see docs/AGENT_MEASUREMENT.md.
+  const model = '@cf/google/gemma-4-26b-a4b-it';
+  const store = new ModelStore(answersFolder);
+  const { problems } = await triageSample(store, model);
+  const review = await reviewSample(store, model);
+  return [
+    { name: 'scanners alone', score: scanners },
+    ...triaged,
+    { name: 'reviewer, gemma-4-26b-a4b-it', score: scoreAgents(key, opinions, review.problems) },
+    {
+      name: 'triager and reviewer, gemma-4-26b-a4b-it',
+      score: scoreAgents(key, opinions, addProblems(problems, review.problems)),
+    },
+  ];
 }

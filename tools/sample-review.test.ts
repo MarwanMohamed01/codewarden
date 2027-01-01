@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnswerKey, Judgements } from './measurement.ts';
 import { ModelStore } from './model-store.ts';
 import type { Opinions } from './review-measurement.ts';
-import { sample, triageSample } from './sample-review.ts';
+import { reviewSample, sample, triageSample } from './sample-review.ts';
 
 const model = '@cf/google/gemma-4-26b-a4b-it';
 const question: Question = { system: 's', user: 'u', schema: {}, maxTokens: 1_000 };
@@ -64,6 +64,7 @@ it('the models never see the answer key or our judgements', async () => {
   };
   for (const name of modelNames) {
     await triageSample(new ModelStore(folder, { ask, maxNeurons: 5_000 }), name);
+    await reviewSample(new ModelStore(folder, { ask, maxNeurons: 5_000 }), name);
   }
   expect(requests.length).toBeGreaterThan(3);
   const sent = requests.join('\n');
