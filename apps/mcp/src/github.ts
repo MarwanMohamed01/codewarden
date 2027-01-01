@@ -24,6 +24,8 @@ export interface PullRequest {
   isFork: boolean;
   changedFiles: number;
   labels: string[];
+  /** The commit that GitHub Actions tests. Undefined while GitHub still computes it, or with conflicts. */
+  testMerge: string | undefined;
 }
 
 const pull = (t: Target) => `/repos/${t.repository}/pulls/${String(t.pullNumber)}`;
@@ -60,6 +62,13 @@ export async function checkPullRequest(
     labels: pr.labels.flatMap((l: unknown) =>
       isRecord(l) && typeof l.name === 'string' ? [l.name] : [],
     ),
+    // Only then the number is the test merge. Otherwise it can be an old one.
+    testMerge:
+      pr.mergeable === true &&
+      typeof pr.merge_commit_sha === 'string' &&
+      /^[0-9a-f]{40}$/.test(pr.merge_commit_sha)
+        ? pr.merge_commit_sha
+        : undefined,
   };
 }
 
@@ -117,7 +126,28 @@ export async function createReviewComment(
   return answer.id;
 }
 
-/** Looks for a comment of our own App that ends with the mark. Others could copy the mark. */
+export interface Review {
+  body: string;
+  comments: { path: string; line: number; body: string }[];
+}
+
+export async function createReview(
+  http: Http,
+  token: string,
+  target: Target,
+  review: Review,
+): Promise<number> {
+  const answer = await askGitHub(http, token, 'POST', `${pull(target)}/reviews`, {
+    commit_id: target.headSha,
+    body: review.body,
+    // Never from a caller. The same request could approve the pull request, or block it.
+    event: 'COMMENT',
+    comments: review.comments.map(({ path, line, body }) => ({ path, line, side: 'RIGHT', body })),
+  });
+  if (!isRecord(answer) || typeof answer.id !== 'number') throw unexpected(true);
+  return answer.id;
+}
+
 export async function findOwnComment(
   http: Http,
   token: string,
@@ -126,9 +156,35 @@ export async function findOwnComment(
   mark: string,
   since: number,
 ): Promise<number | undefined> {
-  const query = `per_page=${String(COMMENTS_PER_PAGE)}&since=${new Date(since).toISOString()}`;
+  return findOwn(
+    http,
+    token,
+    `${pull(target)}/comments?since=${new Date(since).toISOString()}&`,
+    env,
+    mark,
+  );
+}
+
+export async function findOwnReview(
+  http: Http,
+  token: string,
+  target: Target,
+  env: Env,
+  mark: string,
+): Promise<number | undefined> {
+  return findOwn(http, token, `${pull(target)}/reviews?`, env, mark);
+}
+
+/** Looks for a text of our own App that ends with the mark. Others could copy the mark. */
+async function findOwn(
+  http: Http,
+  token: string,
+  address: string,
+  env: Env,
+  mark: string,
+): Promise<number | undefined> {
   for (let page = 1; page <= MAX_COMMENT_PAGES; page++) {
-    const path = `${pull(target)}/comments?${query}&page=${String(page)}`;
+    const path = `${address}per_page=${String(COMMENTS_PER_PAGE)}&page=${String(page)}`;
     const comments = await askGitHub(http, token, 'GET', path);
     if (!Array.isArray(comments)) throw unexpected();
     for (const c of comments as unknown[]) {

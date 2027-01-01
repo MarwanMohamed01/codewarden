@@ -1,12 +1,12 @@
 import { type Access, definitions } from './definitions.ts';
 import type { Env, Target } from './env.ts';
 import { ToolError } from './errors.ts';
-import type { ReviewComment } from './github.ts';
+import type { Review, ReviewComment } from './github.ts';
 import type { Http } from './http-client.ts';
 import { getDiff, listFiles } from './read-tools.ts';
 import { findProblem } from './schema.ts';
 import { getToken } from './token.ts';
-import { addLabel, checkWritesAllowed, postReviewComment } from './write-tools.ts';
+import { addLabel, checkWritesAllowed, postReview, postReviewComment } from './write-tools.ts';
 
 /** Everything a tool needs. The token fits the entrance: read or write. */
 export interface Context {
@@ -21,6 +21,7 @@ type Run = (context: Context, args: never) => Promise<unknown>;
 const runs = new Map<string, Run>([
   ['get_diff', getDiff],
   ['list_files', listFiles],
+  ['post_review', postReview satisfies (c: Context, a: Review) => unknown],
   ['post_review_comment', postReviewComment satisfies (c: Context, a: ReviewComment) => unknown],
   ['add_label', addLabel],
 ]);

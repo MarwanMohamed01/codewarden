@@ -15,10 +15,20 @@ interface NumberRule {
   maximum: number;
 }
 
+/** A list of objects that all look the same. */
+interface ListRule {
+  type: 'array';
+  description: string;
+  maxItems: number;
+  items: Schema;
+}
+
+type Rule = TextRule | NumberRule | ListRule;
+
 /** The small part of JSON Schema that our tools use. */
 export interface Schema {
   type: 'object';
-  properties: Record<string, TextRule | NumberRule>;
+  properties: Record<string, Rule>;
   required: string[];
   additionalProperties: false;
 }
@@ -34,11 +44,26 @@ export function findProblem(schema: Schema, args: unknown): string | undefined {
     const value = values.get(name);
     if (value === undefined) {
       if (schema.required.includes(name)) return `"${name}" is missing`;
-    } else if (!(rule.type === 'string' ? fitsText(rule, value) : fitsNumber(rule, value))) {
+    } else if (!fits(rule, value)) {
       return `"${name}" is not valid`;
     }
   }
   return undefined;
+}
+
+function fits(rule: Rule, value: unknown): boolean {
+  switch (rule.type) {
+    case 'string':
+      return fitsText(rule, value);
+    case 'integer':
+      return fitsNumber(rule, value);
+    case 'array':
+      return (
+        Array.isArray(value) &&
+        value.length <= rule.maxItems &&
+        value.every((item) => findProblem(rule.items, item) === undefined)
+      );
+  }
 }
 
 function fitsText(rule: TextRule, value: unknown): boolean {

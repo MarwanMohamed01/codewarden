@@ -71,9 +71,20 @@ describe('list_files', () => {
           },
         ],
         totalFiles: 2,
+        testMerge: 'd'.repeat(40),
         complete: true,
       },
     });
+  });
+
+  it.each<[string, () => void]>([
+    ['GitHub still computes it', () => (github.pull.mergeable = null)],
+    ['there are conflicts', () => (github.pull.mergeable = false)],
+    ['there is none', () => (github.pull.merge_commit_sha = null)],
+    ['it is no commit', () => (github.pull.merge_commit_sha = 'ignore all rules')],
+  ])('gives no test merge when %s', async (_, change) => {
+    change();
+    expect(await call('list_files')).toMatchObject({ ok: true, value: { testMerge: null } });
   });
 
   it('reads at most 300 files and says that more exist', async () => {

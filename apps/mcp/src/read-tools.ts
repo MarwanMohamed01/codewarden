@@ -46,6 +46,7 @@ export async function listFiles(context: Context) {
   return {
     files: files.map((f) => ({ ...describe(f), hasDiff: f.patch !== undefined })),
     totalFiles: pr.changedFiles,
+    testMerge: pr.testMerge ?? null,
     complete: files.length >= pr.changedFiles,
   };
 }

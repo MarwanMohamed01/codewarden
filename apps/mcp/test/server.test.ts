@@ -101,7 +101,7 @@ describe('the protocol', () => {
     ['several messages at once', 400, -32600, [list, list]],
     ['a browser', 403, undefined, list, { origin: 'https://evil.example' }],
     ['broken JSON', 400, undefined, '{'],
-    ['a huge message', 413, undefined, 'x'.repeat(70_000)],
+    ['a huge message', 413, undefined, 'x'.repeat(100_000)],
     ['a repo that is not allowed', 403, undefined, list, {}, PATH.replace(String(REPO), '1')],
     ['a commit that is not one', 404, undefined, list, {}, PATH.slice(0, -1)],
     ['a longer address', 404, undefined, list, {}, `${PATH}/../merge`],

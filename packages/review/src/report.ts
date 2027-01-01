@@ -25,7 +25,8 @@ export interface LineComment {
 }
 
 const MAX_LINE_COMMENTS = 10;
-const MAX_BODY = 30_000;
+/** The MCP server accepts no more. */
+const MAX_BODY = 20_000;
 /** Kept free for the end of the text, which tells what was not reviewed. */
 const MAX_END = 6_000;
 const MAX_PLACES = 5;

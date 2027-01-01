@@ -29,6 +29,7 @@ export class FakeGitHub {
   requests: string[] = [];
   tokenRequests: unknown[] = [];
   comments: Comment[] = [];
+  reviews: { id: number; body: string; user: { login: string } }[] = [];
   repoLabels = ['codewarden: reviewed', 'codewarden: security'];
   files: unknown[] = [file('src/app.ts', '@@ -1 +1 @@\n-a\n+b')];
   pull = {
@@ -37,6 +38,8 @@ export class FakeGitHub {
     labels: [] as { name: string }[],
     head: { sha: HEAD, repo: { id: REPO } as { id: number } | null },
     base: { repo: { id: REPO } },
+    mergeable: true as boolean | null,
+    merge_commit_sha: 'd'.repeat(40) as string | null,
   };
   extraRights: Record<string, string> = {};
   /** Called first. An answer replaces the normal one. */
@@ -84,6 +87,18 @@ export class FakeGitHub {
         this.comments.push({ ...body, id, user: { login: 'codewarden-marwan[bot]' } });
         if (this.loseAnswer) throw new Error('Connection lost');
         return json({ id }, 201);
+      }
+      case `GET /repos/${NAME}/pulls/7/reviews`: {
+        const size = Number(url.searchParams.get('per_page'));
+        const start = (Number(url.searchParams.get('page')) - 1) * size;
+        return json(this.reviews.slice(start, start + size));
+      }
+      case `POST /repos/${NAME}/pulls/7/reviews`: {
+        const body = await request.json<{ body: string }>();
+        const id = this.reviews.length + 500;
+        this.reviews.push({ ...body, id, user: { login: 'codewarden-marwan[bot]' } });
+        if (this.loseAnswer) throw new Error('Connection lost');
+        return json({ id });
       }
       case `POST /repos/${NAME}/issues/7/labels`: {
         const { labels } = await request.json<{ labels: string[] }>();

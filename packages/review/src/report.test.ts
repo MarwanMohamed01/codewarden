@@ -125,7 +125,7 @@ describe('the text', () => {
         reason: 'no diff' as const,
       })),
     });
-    expect(body.length).toBeLessThan(30_000);
+    expect(body.length).toBeLessThanOrEqual(20_000);
     expect(body).toMatch(/\d+ more problems did not fit into this review\./);
     expect(body).toContain('and 480 more.');
   });

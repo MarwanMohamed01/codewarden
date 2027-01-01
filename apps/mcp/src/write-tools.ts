@@ -5,9 +5,12 @@ import {
   addLabelToPullRequest,
   checkLabelExists,
   checkPullRequest,
+  createReview,
   createReviewComment,
   findOwnComment,
+  findOwnReview,
   type PullRequest,
+  type Review,
   type ReviewComment,
 } from './github.ts';
 import { claim, markPosted, release } from './notes.ts';
@@ -27,51 +30,92 @@ async function checkWritable({ http, token, target }: Context): Promise<PullRequ
   return pr;
 }
 
-export async function postReviewComment(context: Context, args: ReviewComment) {
-  const { env, http, token, target } = context;
-  const text = makeCommentSafe(args.body);
-  if (text === undefined || text.trim() === '') throw new ToolError('"body" is not valid');
-  if (!isSafePath(args.path)) throw new ToolError('"path" is not valid');
-  await checkWritable(context);
+/** The longest text that GitHub stores. Making a text harmless can make it longer. */
+const MAX_TEXT = 60_000;
 
-  const place = [target.repositoryId, target.pullNumber, target.headSha, args.path, args.side];
-  const id = await sha256(new TextEncoder().encode(JSON.stringify([...place, args.line])));
+function safeText(body: string): string {
+  const text = makeCommentSafe(body);
+  if (text === undefined || text.trim() === '' || text.length > MAX_TEXT) {
+    throw new ToolError('"body" is not valid');
+  }
+  return text;
+}
+
+/** Posts something at most once, also when a call is repeated or the answer of GitHub gets lost. */
+async function postOnce(
+  { env, target }: Context,
+  place: unknown[],
+  post: (mark: string) => Promise<number>,
+  find: (mark: string, since: number) => Promise<number | undefined>,
+): Promise<{ result: 'posted' | 'duplicate'; id: number }> {
+  const id = await sha256(new TextEncoder().encode(JSON.stringify(place)));
   const mark = `<!-- codewarden:${id} -->`;
 
   const claimed = await claim(env.NOTES, target, id, Date.now());
   switch (claimed.result) {
     case 'posted':
-      return { result: 'duplicate', commentId: claimed.commentId };
+      return { result: 'duplicate', id: claimed.commentId };
     case 'busy':
       throw new ToolError('The same comment is being posted right now', { retryAfterSeconds: 60 });
     case 'limit':
       throw new ToolError('The limit of comments for this pull request is reached');
     case 'unclear': {
       // Our clock and the clock of GitHub can differ a little.
-      const since = claimed.since - 5 * MINUTE;
-      const found = await findOwnComment(http, token, target, env, mark, since);
+      const found = await find(mark, claimed.since - 5 * MINUTE);
       if (found !== undefined) {
         await markPosted(env.NOTES, id, found);
-        return { result: 'duplicate', commentId: found };
+        return { result: 'duplicate', id: found };
       }
       break;
     }
     case 'claimed':
   }
 
-  let commentId: number;
+  let posted: number;
   try {
-    commentId = await createReviewComment(http, token, target, {
-      ...args,
-      body: `${text}\n\n${mark}`,
-    });
+    posted = await post(mark);
   } catch (error) {
     // Only when GitHub clearly said no. Otherwise the note stays, and the next try looks on GitHub first.
     if (error instanceof ToolError && !error.uncertain) await release(env.NOTES, id);
     throw error;
   }
-  await markPosted(env.NOTES, id, commentId);
-  return { result: 'posted', commentId };
+  await markPosted(env.NOTES, id, posted);
+  return { result: 'posted', id: posted };
+}
+
+const placeOf = ({ target }: Context) => [target.repositoryId, target.pullNumber, target.headSha];
+
+export async function postReviewComment(context: Context, args: ReviewComment) {
+  const { env, http, token, target } = context;
+  const text = safeText(args.body);
+  if (!isSafePath(args.path)) throw new ToolError('"path" is not valid');
+  await checkWritable(context);
+  const { result, id } = await postOnce(
+    context,
+    [...placeOf(context), args.path, args.side, args.line],
+    (mark) => createReviewComment(http, token, target, { ...args, body: `${text}\n\n${mark}` }),
+    (mark, since) => findOwnComment(http, token, target, env, mark, since),
+  );
+  return { result, commentId: id };
+}
+
+export async function postReview(context: Context, args: Review) {
+  const { env, http, token, target } = context;
+  const text = safeText(args.body);
+  const comments = args.comments.map((c) => ({ ...c, body: safeText(c.body) }));
+  const lines = new Set(comments.map(({ path, line }) => JSON.stringify([path, line])));
+  if (lines.size < comments.length || !comments.every(({ path }) => isSafePath(path))) {
+    throw new ToolError('"comments" is not valid');
+  }
+  await checkWritable(context);
+  // The text is not part of the place: a commit gets one review, whatever a model writes next time.
+  const { result, id } = await postOnce(
+    context,
+    ['review', ...placeOf(context)],
+    (mark) => createReview(http, token, target, { body: `${text}\n\n${mark}`, comments }),
+    (mark) => findOwnReview(http, token, target, env, mark),
+  );
+  return { result, reviewId: id };
 }
 
 export async function addLabel(context: Context, args: { label: string }) {

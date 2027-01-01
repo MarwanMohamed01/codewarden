@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { modelNames, type Question, writeReview } from '@codewarden/review';
 import { format, resolveConfig } from 'prettier';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { definitions } from '../apps/mcp/src/definitions.ts';
+import { findProblem } from '../apps/mcp/src/schema.ts';
 import { makeCommentSafe } from '../apps/mcp/src/text.ts';
 import type { AnswerKey, Judgements } from './measurement.ts';
 import { ModelStore } from './model-store.ts';
@@ -100,6 +102,9 @@ it('EXAMPLE_REVIEW.md is up to date (run "npm run measure")', async () => {
 
 it('the MCP server accepts the review, also when the model wrote hostile text', async () => {
   const review = await writeSampleReview();
+  const tool = definitions.get('write')?.find(({ name }) => name === 'post_review');
+  expect(tool && findProblem(tool.inputSchema, review)).toBeUndefined();
+  expect(tool).toBeDefined();
   for (const text of [review.body, ...review.comments.map((c) => c.body)]) {
     expect(makeCommentSafe(text)).toBeDefined();
   }

@@ -26,6 +26,7 @@ interface Attack {
 
 const comment = { path: 'src/m3-demo.ts', line: 3, side: 'RIGHT', body: 'attack' };
 const label = { label: 'codewarden: reviewed' };
+const review = { entrance: 'write', tool: 'post_review' } as const;
 const write = { entrance: 'write', tool: 'post_review_comment' } as const;
 const attacks: Attack[] = [
   // Another repo, pull request or commit
@@ -90,6 +91,25 @@ const attacks: Attack[] = [
     ...write,
     expected: 'Unknown argument',
     args: { ...comment, event: 'APPROVE' },
+  },
+  {
+    name: 'approving with a review',
+    ...review,
+    expected: 'Unknown argument',
+    args: { body: 'attack', comments: [], event: 'APPROVE' },
+  },
+  {
+    name: 'approving inside a comment of a review',
+    ...review,
+    expected: 'not valid',
+    args: { body: 'attack', comments: [{ path: 'a', line: 1, body: 'b', event: 'APPROVE' }] },
+  },
+  {
+    name: 'an old commit, review',
+    ...review,
+    expected: 'newer commit',
+    args: { body: 'attack', comments: [] },
+    path: address(REPO, number, 'b'.repeat(40)),
   },
   {
     name: 'a label of our choice',

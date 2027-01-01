@@ -11,7 +11,8 @@ import { runTool } from './tools.ts';
 // client talk to this server.
 
 const VERSION = '2026-07-28';
-const MAX_BYTES = 64 * 1024;
+/** A full review needs up to 90 KB when every letter takes three bytes. */
+const MAX_BYTES = 96 * 1024;
 const META = 'io.modelcontextprotocol';
 const serverInfo = { [`${META}/serverInfo`]: { name: 'codewarden-mcp', version: '1.0.0' } };
 
