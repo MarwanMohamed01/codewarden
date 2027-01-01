@@ -162,19 +162,25 @@ export function planReview(
   });
 
   const lists: Piece[][] = [];
+  const unread = new Set<string>();
   let size = 0;
-  for (const piece of code.toSorted((a, b) => rank(a) - rank(b)).flatMap(cut)) {
-    const last = lists.at(-1);
-    if (last && size + piece.shown.length <= MAX_PART) {
-      last.push(piece);
-      size += piece.shown.length;
-    } else {
-      lists.push([piece]);
-      size = piece.shown.length;
+  for (const file of code.toSorted((a, b) => rank(a) - rank(b))) {
+    // Cutting takes time, so it stops when there is already more than can be read.
+    if (lists.length > maxParts) unread.add(file.path);
+    else {
+      for (const piece of cut(file)) {
+        const last = lists.at(-1);
+        if (last && size + piece.shown.length <= MAX_PART) {
+          last.push(piece);
+          size += piece.shown.length;
+        } else {
+          lists.push([piece]);
+          size = piece.shown.length;
+        }
+        if (lists.length > maxParts) unread.add(file.path);
+      }
     }
   }
-
-  const unread = new Set(lists.slice(maxParts).flatMap((list) => list.map((p) => p.file.path)));
   // Also when only a part of the file was read.
   for (const path of unread) skip(path, 'no budget');
 

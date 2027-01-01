@@ -7,8 +7,9 @@ const KNOWN =
   /(?<![A-Za-z0-9])(?:(?:AKIA|ASIA)[A-Z0-9]{12,}|(?:gh[a-z]_|github_pat_|sk[-_]|xox[a-z]-|AIza)[\w-]{12,}|eyJ[\w.-]{16,})/g;
 /** The password in an address such as postgres://name:password@host. */
 const IN_ADDRESS = /(:\/\/[^\s:/@]{0,100}:)([^\s/@]{1,200})(?=@)/g;
-/** Long words. A GitHub Action is fixed to a public commit number, which is no secret. */
-const LONG_WORD = /(?<!uses: [\w./-]{1,100}@)(?<![\w+/-])[\w+/-]{20,}/g;
+const LONG_WORD = /(?<![\w+/-])[\w+/-]{20,}/g;
+/** What stands before the commit number of a GitHub Action. That number is public. */
+const BEFORE_COMMIT = /uses: [\w./-]{1,100}@$/;
 
 /**
  * Hides secrets before a model sees the code. The number of lines stays the same. It knows the common forms
@@ -24,7 +25,11 @@ export function hideSecrets(code: string): string {
     )
     .replace(KNOWN, hide)
     .replace(IN_ADDRESS, (_, before: string, password: string) => before + hide(password))
-    .replace(LONG_WORD, (word) => (looksRandom(word) ? hide(word) : word));
+    .replace(LONG_WORD, (word, at: number, all: string) =>
+      looksRandom(word) && !BEFORE_COMMIT.test(all.slice(Math.max(0, at - 107), at))
+        ? hide(word)
+        : word,
+    );
 }
 
 /** The same for a diff. The first character of each line (+, - or space) is not part of the code. */

@@ -9,6 +9,10 @@ export interface ReviewInput {
   files: ChangedFile[];
   problems: Problem[];
   skipped: Skipped[];
+  /** Changed files that GitHub or our tools did not even list. */
+  unlisted: number;
+  /** False when the AI read no code at all. */
+  isRead: boolean;
   /** False when the scan did not finish in time or failed. */
   hasFindings: boolean;
   /** Warnings that got no answer from the model. */
@@ -34,7 +38,7 @@ const MAX_NAMES = 20;
 const IMPORTANT: Severity[] = ['critical', 'high'];
 
 const REASONS: Record<Skipped['reason'], string> = {
-  'no budget': 'The limit for one review was reached',
+  'no budget': 'A limit was reached',
   'no answer': 'The AI gave no usable answer',
   'no diff': 'GitHub gives no diff, for example because the file is too large',
   generated: 'Generated files',
@@ -113,8 +117,17 @@ function findLine(problem: Problem, inDiff: Map<string, Set<number>>) {
   return undefined;
 }
 
+function nothingFound({ isRead }: ReviewInput): string {
+  return isRead
+    ? 'No problems found in the parts that were reviewed. That does not mean that there are none.'
+    : '**The AI did not read this change.** See the limits below.';
+}
+
 /** Writes the review with code only. It never says that the change is good: nobody can know that. */
-export function writeReview(input: ReviewInput): { body: string; comments: LineComment[] } {
+export function writeReview(
+  input: ReviewInput,
+  maxComments = MAX_LINE_COMMENTS,
+): { body: string; comments: LineComment[] } {
   const problems = input.problems.toSorted(
     (a, b) => severities.indexOf(a.severity) - severities.indexOf(b.severity),
   );
@@ -128,7 +141,7 @@ export function writeReview(input: ReviewInput): { body: string; comments: LineC
   const comments: LineComment[] = [];
   const commented = new Set<Problem>();
   for (const problem of problems) {
-    if (comments.length >= MAX_LINE_COMMENTS || !IMPORTANT.includes(problem.severity)) break;
+    if (comments.length >= maxComments || !IMPORTANT.includes(problem.severity)) break;
     const place = findLine(problem, inDiff);
     if (!place || comments.some((c) => c.path === place.path && c.line === place.line)) continue;
     comments.push({
@@ -153,7 +166,7 @@ export function writeReview(input: ReviewInput): { body: string; comments: LineC
   const important = problems.filter((p) => IMPORTANT.includes(p.severity)).length;
   let body = `## CodeWarden review\n\n${
     problems.length === 0
-      ? 'No problems found in the parts that were reviewed. That does not mean that there are none.'
+      ? nothingFound(input)
       : `${plural(problems.length, 'possible problem')}, ${String(important)} of them important. The worst come first.`
   }\n\nAn AI wrote this. It can be wrong and it can miss things, so a human must decide.`;
   let left = problems.length;
@@ -175,10 +188,10 @@ export function writeReview(input: ReviewInput): { body: string; comments: LineC
 }
 
 /** What nobody looked at. Silence about it would look like "this is fine". */
-function writeLimits({ skipped, hasFindings, unjudged, outside }: ReviewInput): string {
+function writeLimits({ skipped, unlisted, hasFindings, unjudged, outside }: ReviewInput): string {
   const entries: string[] = [];
   if (!hasFindings) {
-    entries.push('**The results of the scanners are missing.** Only the AI looked at this change.');
+    entries.push('**The results of the scanners are missing.**');
   }
   if (unjudged > 0) {
     entries.push(`${plural(unjudged, 'group')} of scanner warnings got no answer from the AI.`);
@@ -192,6 +205,7 @@ function writeLimits({ skipped, hasFindings, unjudged, outside }: ReviewInput): 
     const more = names.length - shown.length;
     entries.push(`${text}: ${shown.join(', ')}${more > 0 ? ` and ${String(more)} more` : ''}.`);
   }
+  if (unlisted > 0) entries.push(`${plural(unlisted, 'more changed file')} could not be listed.`);
   if (outside > 0) {
     entries.push(
       `The scanners also have ${plural(outside, 'warning')} about code that this pull request does not change.`,

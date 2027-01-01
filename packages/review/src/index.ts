@@ -11,7 +11,7 @@ export {
   toRequest,
 } from './model.ts';
 export { writeReview } from './report.ts';
-export { addProblems, planReview, readReview } from './reviewer.ts';
+export { addProblems, planReview, readReview, type Skipped } from './reviewer.ts';
 export {
   judgePackage,
   type Judgement,

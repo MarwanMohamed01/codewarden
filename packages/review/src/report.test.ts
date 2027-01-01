@@ -23,6 +23,8 @@ const write = (change: Partial<ReviewInput> = {}) =>
     files,
     problems: [],
     skipped: [],
+    unlisted: 0,
+    isRead: true,
     hasFindings: true,
     unjudged: 0,
     outside: 0,
@@ -77,6 +79,12 @@ describe('the text', () => {
     expect(body).not.toMatch(/\bsafe\b|approve|looks good|lgtm/i);
   });
 
+  it('says it when the AI read nothing', () => {
+    const { body } = write({ isRead: false });
+    expect(body).toContain('**The AI did not read this change.**');
+    expect(body).not.toContain('No problems');
+  });
+
   it('joins lines that overlap and shortens a long list of places', () => {
     const at = (startLine: number, endLine: number, file = 'a.ts') => ({
       file,
@@ -99,6 +107,7 @@ describe('the text', () => {
     const { body } = write({
       hasFindings: false,
       unjudged: 2,
+      unlisted: 3,
       outside: 1,
       skipped: [
         { path: 'x.lock', reason: 'generated' },
@@ -109,11 +118,12 @@ describe('the text', () => {
     });
     expect(body.slice(body.indexOf('### Limits'))).toBe(`### Limits of this review
 
-- **The results of the scanners are missing.** Only the AI looked at this change.
+- **The results of the scanners are missing.**
 - 2 groups of scanner warnings got no answer from the AI.
-- The limit for one review was reached: \`y.ts\`.
+- A limit was reached: \`y.ts\`.
 - The AI gave no usable answer: \`z.ts\`.
 - Generated files: \`x.lock\`.
+- 3 more changed files could not be listed.
 - The scanners also have 1 warning about code that this pull request does not change.`);
   });
 

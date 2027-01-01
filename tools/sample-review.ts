@@ -84,6 +84,8 @@ export async function writeSampleReview() {
     files: readInput().files,
     problems: addProblems(triage.problems, review.problems),
     skipped: review.skipped,
+    unlisted: 0,
+    isRead: true,
     hasFindings: true,
     unjudged: triage.missing.length,
     outside: triage.outside.length,
