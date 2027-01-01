@@ -1,6 +1,6 @@
-# CodeWarden Threat Model (draft, M2)
+# CodeWarden Threat Model (draft, M3)
 
-Status: draft. M1 added the scanner pipeline, M2 the webhooks and uploads. Next: M3 (MCP) and M7 (guardrails).
+Status: draft. M1 added the scanner pipeline, M2 the webhooks and uploads, M3 the MCP server. Next: M4 (agents) and M7 (guardrails).
 
 ## Assets
 
@@ -24,7 +24,8 @@ Status: draft. M1 added the scanner pipeline, M2 the webhooks and uploads. Next:
 1. GitHub to Worker (webhook): authenticated by `X-Hub-Signature-256`.
 2. GitHub Action to Worker (findings): authenticated by a short-lived OIDC token.
 3. Worker to model providers: outbound, secrets must never appear in prompts.
-4. Agents to GitHub: only through the scoped MCP server, never raw credentials.
+4. Agents to GitHub: only through the scoped MCP server, never raw credentials. The MCP server has no public
+   address. Only a service binding of the same Cloudflare account reaches it, with one entrance to read and one to write.
 5. Untrusted text (PR content, scanner output) to privileged agent: only through a quarantined, schema-validated reader.
 
 ## Core rules
@@ -86,6 +87,36 @@ OIDC, GitHub signs a short proof of which run is speaking, and there is nothing 
 - Some uploads need more CPU time than the free 10 ms. Cloudflare could stop them. The upload is then tried
   again, but a stopped webhook is lost until somebody sends it again.
 - There is no rate limit. A stranger can use up the 100,000 free requests of a day.
+
+## GitHub MCP server (M3)
+
+| Threat                                                    | What we do                                                                                                                                                              | Checked by               |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| A stranger calls the tools                                | No public address, main entrance closed, only service bindings                                                                                                          | Live: 404; unit tests    |
+| The private key leaks                                     | Secret of this Worker only, never logged, never in an answer; the public Worker does not have it                                                                        | Unit tests               |
+| A GitHub token leaks or is misused                        | New token for each call: one repo, only read or write of pull requests, never stored; refused when it has more rights                                                   | Unit tests               |
+| An agent merges, pushes or approves                       | Merging and pushing need rights the App does not have. Approving would be possible with its rights, so `github.ts` has a fixed list of requests and no general function | Live attacks             |
+| Text in one PR leads to writing on another                | Our code sets repo, PR and commit in the address. The tools have no argument for them                                                                                   | Live attacks             |
+| A comment on the wrong commit                             | The caller names the reviewed commit; refused when the PR moved on or is closed                                                                                         | Live attacks             |
+| A changed tool tricks the agent                           | Fingerprint of name, description, schema and every other field; any difference stops the client                                                                         | Unit tests               |
+| Hidden characters and hostile file names                  | Shown as `[U+200B]`; unusual paths are marked and cannot be commented on                                                                                                | Live, real PR            |
+| The agent believes it saw everything                      | Missing files are listed with a reason, and `complete` is false                                                                                                         | Live, real PR            |
+| A comment notifies people, loads pictures or hides a link | Switched off outside code; refused when the borders of the code are unclear                                                                                             | Live; renderer of GitHub |
+| The same comment twice                                    | Place reserved in D1 before posting; hidden mark to find it after a lost answer                                                                                         | Live                     |
+| Floods of comments and labels                             | 10 per commit, 30 per PR, 3 fixed labels, off switch                                                                                                                    | Unit tests               |
+
+**What is left:**
+
+- The right "Pull requests: write" allows more than we use (approve, close, edit). Only our code stops it. GitHub has no
+  smaller right.
+- Every Worker of the same Cloudflare account could be given a binding to this one.
+- The private key never expires. If it may have leaked: delete it on GitHub and store a new one.
+- A comment can still contain a visible link to a bad website. M7 decides about links.
+- The fingerprints are checked when a connection is made, not before each call. Connections must be short.
+- Files above 128 KB of diff, and more than 300 files, cannot be read. Agents must not call such a PR safe.
+- The public Worker refuses fewer kinds of hidden characters in findings than `text.ts` knows (variation selectors and
+  blank letters are missing). To fix before agents read findings (M4).
+- Turning the off switch needs a deploy.
 
 ## Non-goals
 

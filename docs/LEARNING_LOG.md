@@ -122,3 +122,45 @@ Worker. The Worker checks who is speaking, checks the content, and stores everyt
 
 - What a real pull request from a fork does.
 - How far Cloudflare lets a free Worker go over 10 ms. The documentation does not say.
+
+## M3: GitHub MCP server
+
+### What we built
+
+A private server with four tools: read the list of files, read the diff, post a comment, add a label. The agents of
+the next milestone will use GitHub only through it and will never hold a key.
+
+### New words, in plain language
+
+- **MCP (Model Context Protocol):** a standard way to offer tools to an AI. The **server** offers them, the **client**
+  calls them.
+- **Streamable HTTP:** the way MCP messages travel over the internet: one request, one answer.
+- **Private key:** the secret that proves "I am this App". It never expires.
+- **JWT:** a small signed ID card. Ours is valid for two minutes.
+- **Installation token:** what GitHub gives for the ID card. It works for one hour at most, on the repos and with the
+  rights we ask for.
+- **PKCS#1 and PKCS#8:** two wrappers for the same key. GitHub gives the first, a Worker reads the second.
+- **Service binding:** a private line between two Workers, without an address on the internet.
+- **Least privilege:** give only the rights that a job really needs.
+- **Schema pinning:** saving the fingerprint of a tool and refusing it when it changes.
+- **Head commit:** the last commit of a branch. The test merge of GitHub is another commit.
+- **Rate limit:** how many requests a service accepts in some time.
+
+### What I learned
+
+- **Measure before building.** The official library was too slow for a fresh Worker. Found on the first day, it
+  cost nothing. Found at the end, it would have meant starting again.
+- **The first guess about slowness is often wrong.** Writing the answer cost more than reading the diff.
+- **GitHub's rights are coarse.** The right to comment is also the right to approve. What GitHub cannot forbid, our
+  code must forbid, with a short fixed list instead of a general function.
+- **The model must not choose the target.** If the repo and the PR are not arguments, no text can change them.
+- **Say what is missing.** "No diff" can mean "binary" or "too large". A silent gap looks like a clean file.
+- **Write the note before the action.** If we crash between posting and saving, the note tells us to look first.
+- **Test against the real thing.** I thought `&#64;name` was harmless. GitHub's renderer turned it into a real
+  mention.
+- **Break your own rules to test the tests.** A test that stays green without the rule proves nothing.
+
+### Still unclear / questions
+
+- How GitHub answers when a real limit is reached. We only played it with a fake GitHub.
+- What a real pull request from a fork does.

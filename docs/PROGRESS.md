@@ -3,7 +3,7 @@
 Where the project stands and how to resume. Read it together with `PROJECT.md` (the spec and the
 working rules), `docs/THREAT_MODEL.md` and `docs/LEARNING_LOG.md`.
 
-_Last updated: 2027-01-01 (M3: everything is built and tested, live, writing still off)._
+_Last updated: 2027-01-01 (M3 is finished, M4 can start)._
 
 **Keep this file current:** update it at the end of every step, not only at the end of a milestone.
 A new chat must be able to continue from this file alone.
@@ -15,7 +15,7 @@ A new chat must be able to continue from this file alone.
 | **M0 Foundations**                 | ✅ Built and deployed; quiz unanswered, a few leftovers |
 | **M1 Scanner pipeline in CI**      | ✅ Built and measured; Marwan skipped the quiz for now  |
 | **M2 GitHub App plumbing**         | ✅ Live, attacked and measured; CPU time is a known gap |
-| **M3 GitHub MCP server**           | 🔨 In progress: steps 1 to 6 and 8 done                 |
+| **M3 GitHub MCP server**           | ✅ Live, attacked and measured; writing is switched off |
 | M4 Agents                          | Not started                                             |
 | M5 Routing and caching             | Not started                                             |
 | M6 Test-writer and maintenance     | Not started                                             |
@@ -24,20 +24,25 @@ A new chat must be able to continue from this file alone.
 | M9 Benchmark, evals in CI, writeup | Not started                                             |
 | M10 Lexguard over A2A (optional)   | Possible: Lexguard is finished. Marwan decides          |
 
-## Start here: M3, step 7 is next
+## Start here: M3 is done, M4 is next
 
 **State (2027-01-01):** M0, M1 and M2 are finished, live and pushed. Marwan accepted the plan and the decisions
 below. Since 2027-01-01 Claude continues without waiting after each step, and stops only when Marwan must do
 something or before anything public, such as the first real comment or label.
 
-**Live since 2027-01-01, writing switched off:** `codewarden-mcp`. First live calls: a closed PR, writing and a
-missing PR were all refused correctly, with at most 6 ms of CPU time, also in a fresh Worker.
+**`codewarden-mcp` is live since 2027-01-01, with writing switched off.** Results: `docs/MCP_MEASUREMENT.md`. The test PR
+(number 2) is closed without merging and its branch is deleted. It keeps one comment and one label of CodeWarden.
 
-**Next:** the test branch `test/m3-tools` exists only in the local sample repo (hostile names, hidden characters,
-huge files, 115 files; built with git commands because Windows cannot hold these names, so do not check it out).
-After Marwan's OK and push: open the PR, read it, then deploy once with `--var WRITES_ENABLED:true`, post the first
-comment and label, run `npm run live` and `npm run attack-mcp`, and deploy again without the `--var` (= off). Then
-close the PR and delete the branch.
+**How to use it (M4):**
+
+- Give `apps/worker` the service bindings it needs: entrance `Read`, and `Write` only for the part that posts. It has
+  none yet.
+- Use `connect` and `pins` from `packages/github-tools`. Make a new connection for each piece of work.
+- A Worker may start at most 32 others for one request, and each tool call is one. Wait about one second between writes.
+- Turn writing on: set `WRITES_ENABLED` to "true" in `apps/mcp/wrangler.jsonc` and deploy. Ask Marwan first.
+- After a change in `definitions.ts`: read it again, then `npm run pin`.
+- Before agents read findings: let `apps/worker/src/findings.ts` refuse all hidden characters that `text.ts` knows.
+- The public Worker was not deployed again after its helpers moved to `packages/http`. It behaves the same.
 
 **M3 plan** (🔑 Marwan does something, ❗ ask Marwan first):
 
@@ -51,35 +56,33 @@ close the PR and delete the branch.
 4. ✅ GitHub tokens: short-lived, one repo, reading and writing apart.
 5. ✅ Reading tools: `list_files` and `get_diff`, with hostile names, binary files and huge diffs.
 6. ✅ MCP server and pinning: the two entrances, the client and the fingerprints.
-7. Live reading test ❗: read a real PR and measure the CPU time again.
+7. ✅ Live reading test ❗: read a real PR and measure the CPU time again.
 8. ✅ Writing tools, tested against a fake GitHub, with limits, duplicate check and off switch.
-9. First real comment and label ❗🔑, on a test PR in the sample repo.
-10. Attacks on the live system ❗: wrong repo, old commit, repeated calls, changed tools, hostile text.
-11. Close: measurement, threat model, learning log, quiz.
+9. ✅ First real comment and label ❗🔑, on a test PR in the sample repo.
+10. ✅ Attacks on the live system ❗: wrong repo, old commit, repeated calls, hostile text. Changed tools were only
+    tried in the unit tests.
+11. ✅ Close: measurement, threat model, learning log, quiz.
 
 **Decisions of M3** (accepted by Marwan on 2027-01-01):
 
-| Decision                                                                                        | Why                                                                                            |
-| ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| Own Worker `codewarden-mcp` without a public address                                            | The Worker that reads strangers' messages never holds the key. Should get its own 10 ms of CPU |
-| Only a service binding may call it, with one entrance to read and one to write                  | Strangers have no address to attack and there is no password to leak                           |
-| Our own small MCP server (Streamable HTTP, MCP 2026-07-28), not the official SDK                | Decided after step 2: the SDK is over 10 ms in a fresh Worker. Its client tests our server     |
-| Own database `codewarden-mcp` for the notes about comments                                      | The public Worker and the MCP Worker cannot change each other's data                           |
-| A new GitHub token for each tool call, never stored                                             | Nothing to steal later. Signing costs only about 1 ms                                          |
-| Comments: `@name`, `#1`, pictures, HTML and hidden link addresses are switched off outside code | The text comes from a model that read hostile text. Checked with GitHub's own renderer         |
-| Key converted from PKCS#1 to PKCS#8 in memory by `tools/store-key.ts`, stored as a secret       | GitHub gives PKCS#1, WebCrypto reads PKCS#8. No second key file on the disk                    |
-| Only change "Pull requests" to read and write                                                   | It covers comments and labels. Merging and pushing need "Contents: write", never requested     |
-| No general "call GitHub" function                                                               | The same permission would allow approving, closing and editing a PR, so our code must block it |
-| Our code chooses the repo and the PR, never the model                                           | Text in one PR must not lead to writing on another                                             |
-| The caller names the commit it reviewed. Another head commit or a closed PR: refuse             | Comments must go to the right commit                                                           |
-| One comment for each file, line and commit, noted in D1 before posting, with a hidden mark      | A repeated call, or a crash between posting and saving, must not post twice                    |
-| Limits: 10 comments per commit, 30 per PR, 3 fixed labels, 300 files, 256 KB of diff            | Starting values. The answer must say when something is missing (also binary and huge files)    |
-| GitHub says "too fast" (403 or 429): stop and report when to try again                          | 5,000 requests an hour, about 80 new comments or similar a minute                              |
-| Fork PRs: reading only                                                                          | M7 decides the rest                                                                            |
-| Off switch for all writing, starts as "off"                                                     | One setting stops everything                                                                   |
-
-**To test, not yet known:** does adding a label twice change nothing, does GitHub create a missing label on its
-own, and does a call through a service binding really get its own 10 ms?
+| Decision                                                                                                  | Why                                                                                                             |
+| --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Own Worker `codewarden-mcp` without a public address                                                      | The Worker that reads strangers' messages never holds the key. Should get its own 10 ms of CPU                  |
+| Only a service binding may call it, with one entrance to read and one to write                            | Strangers have no address to attack and there is no password to leak                                            |
+| Our own small MCP server (Streamable HTTP, MCP 2026-07-28), not the official SDK                          | Decided after step 2: the SDK is over 10 ms in a fresh Worker. Its client tests our server                      |
+| Own database `codewarden-mcp` for the notes about comments                                                | The public Worker and the MCP Worker cannot change each other's data                                            |
+| A new GitHub token for each tool call, never stored                                                       | Nothing to steal later. Signing costs only about 1 ms                                                           |
+| Comments: `@name`, `#1`, pictures, HTML and hidden link addresses are switched off outside code           | The text comes from a model that read hostile text. Checked with GitHub's own renderer                          |
+| Key converted from PKCS#1 to PKCS#8 in memory by `tools/store-key.ts`, stored as a secret                 | GitHub gives PKCS#1, WebCrypto reads PKCS#8. No second key file on the disk                                     |
+| Only change "Pull requests" to read and write                                                             | It covers comments and labels. Merging and pushing need "Contents: write", never requested                      |
+| No general "call GitHub" function                                                                         | The same permission would allow approving, closing and editing a PR, so our code must block it                  |
+| Our code chooses the repo and the PR, never the model                                                     | Text in one PR must not lead to writing on another                                                              |
+| The caller names the commit it reviewed. Another head commit or a closed PR: refuse                       | Comments must go to the right commit                                                                            |
+| One comment for each file, line and commit, noted in D1 before posting, with a hidden mark                | A repeated call, or a crash between posting and saving, must not post twice                                     |
+| Limits: 10 comments per commit, 30 per PR, 3 fixed labels, 300 files, 64 KB of diff (128 KB for one file) | Lowered from 256 KB after measuring. The answer must say when something is missing (also binary and huge files) |
+| GitHub says "too fast" (403 or 429): stop and report when to try again                                    | 5,000 requests an hour, about 80 new comments or similar a minute                                               |
+| Fork PRs: reading only                                                                                    | M7 decides the rest                                                                                             |
+| Off switch for all writing, starts as "off"                                                               | One setting stops everything                                                                                    |
 
 **M2 plan:**
 
@@ -117,8 +120,8 @@ own, and does a call through a service binding really get its own 10 ms?
 - A PR can change its own scan, so findings from a PR are only claims by its author, and an empty list
   does not mean "safe".
 - A real PR from a fork was never tried. It needs a second GitHub account.
-- For a PR, `sha` in the token is GitHub's test merge, not the last commit of the branch. M3 must look up the
-  right commit before it posts a review.
+- For a PR, `sha` in the token is GitHub's test merge, not the last commit of the branch. The MCP
+  tools therefore ask for the reviewed commit and compare it with the last one of the branch.
 - **CPU time:** 6 of 12 normal uploads needed more than the free 10 ms (up to 20). Cloudflare stopped none. If it
   does, the upload tries again and the job turns red, but a stopped webhook is lost. M4 must keep its work
   in small steps.
@@ -177,7 +180,8 @@ own, and does a call through a service binding really get its own 10 ms?
 | `.npmrc`                                               | `save-exact=true`: new dependencies are pinned                                                  |
 | `LICENSE`                                              | MIT                                                                                             |
 | `docs/THREAT_MODEL.md`                                 | Draft: assets, attackers, trust boundaries, rules, non-goals                                    |
-| `docs/LEARNING_LOG.md`                                 | M0, M1 and M2 entries                                                                           |
+| `docs/LEARNING_LOG.md`                                 | Entries of M0 to M3                                                                             |
+| `docs/MCP_MEASUREMENT.md`, `WEBHOOK_MEASUREMENT.md`    | Measurements of M3 and M2                                                                       |
 | `docs/SCANNERS.md`                                     | M1 step 2: scanner versions, checksums, advisories, licence rules                               |
 | `benchmarks/sample/`                                   | M1: answer key, judgements, findings, first-look results and `MEASUREMENT.md`                   |
 | `packages/findings/`                                   | M1 step 7: turns a report of any scanner into one checked list of findings                      |
@@ -365,7 +369,7 @@ The full list is `PROJECT.md` section 0.
 - Free only, no card. Check limits in the official docs before depending on them.
 - No secrets in chat. Marwan creates accounts and enters credentials; give exact steps and wait.
 - Each milestone ends with security tests, a measurement, a learning log entry and a short quiz.
-- Stop after every step and wait for Marwan's OK. (Marwan lifted this for the end of M1 and for M2; it is back for M3.)
+- Stop after every step and wait for Marwan's OK. (Marwan lifted this for the end of M1 and for M2; and for most of M3. Ask again for M4.)
 - Small commits. **Never a Claude co-author line in a commit, and no "Generated with Claude Code" in a PR**,
   in any repo.
 - Claude never creates a repo and never pushes: give Marwan the command (PowerShell, one per block), say
@@ -383,6 +387,16 @@ The full list is `PROJECT.md` section 0.
 ## Open questions for Marwan
 
 1. M10: do you want the Lexguard integration at the end?
+
+## M3 quiz (asked on 2027-01-01)
+
+1. The agents never hold a GitHub key. Who does, and what does an agent get instead?
+2. What is the difference between the private key, the JWT and the installation token?
+3. The App cannot merge, but it could approve. Why, and what stops it?
+4. Why are the repo and the PR number not arguments of the tools?
+5. What is schema pinning, and which attack does it stop?
+6. GitHub stores our comment, but the answer gets lost. Why is there no second comment later?
+7. Why did we not use the official MCP library, and how do we know that we still follow the standard?
 
 ## M2 quiz (asked on 2026-12-30)
 
